@@ -50,6 +50,10 @@ public class Engine extends Component {
         }
     }
 
+    public int getRPM(){
+        return currentRPM;
+    }
+
     public int getCurrentRPM(){
         return currentRPM;
     }

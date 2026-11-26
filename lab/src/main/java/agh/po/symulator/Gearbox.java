@@ -4,6 +4,7 @@ public class Gearbox extends Component {
     int currentGear;
     int numberOfGears;
     Clutch clutch;
+    double[] gearRatios = {0.5, 1.0, 1.5, 2.0, 2.5};
 
     public Gearbox(String maker, String model, int numberOfGears, Clutch clutch) {
         super(maker, model);
@@ -32,6 +33,14 @@ public class Gearbox extends Component {
     }
 
     public double getCurrentGearRatio() {
-        return (double) currentGear / numberOfGears;
+        return gearRatios[currentGear];
+    }
+
+    public void engageClutch() {
+        clutch.engage();
+    }
+
+    public void disengageClutch() {
+        clutch.disengage();
     }
 }
