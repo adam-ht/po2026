@@ -17,7 +17,7 @@ public class ChamberTest {
 
     @Test
     void waterStartsAtLowerLevel() {
-        assertEquals(0, chamber.getWaterLevel());
+        assertEquals(0.0, chamber.getWaterLevel(), 1e-9);
         assertTrue(chamber.isLevelWith(GateSide.LOWER));
         assertFalse(chamber.isLevelWith(GateSide.UPPER));
     }
@@ -26,7 +26,7 @@ public class ChamberTest {
     void fillStepRaisesWaterByRatePerStep() {
         chamber.fillStep();
         chamber.fillStep();
-        assertEquals(2, chamber.getWaterLevel());
+        assertEquals(2.0, chamber.getWaterLevel(), 1e-9);
         assertFalse(chamber.isLevelWith(GateSide.LOWER));
         assertFalse(chamber.isLevelWith(GateSide.UPPER));
     }
@@ -36,7 +36,7 @@ public class ChamberTest {
         for (int i = 0; i < 10; i++) {
             chamber.fillStep();
         }
-        assertEquals(4, chamber.getWaterLevel());
+        assertEquals(4.0, chamber.getWaterLevel(), 1e-9);
         assertFalse(chamber.isLevelWith(GateSide.LOWER));
         assertTrue(chamber.isLevelWith(GateSide.UPPER));
     }
@@ -46,9 +46,9 @@ public class ChamberTest {
         for (int i = 0; i < 10; i++) {
             chamber.fillStep();
         }
-        assertEquals(4, chamber.getWaterLevel());
+        assertEquals(4.0, chamber.getWaterLevel(), 1e-9);
         chamber.drainStep();
-        assertEquals(3, chamber.getWaterLevel());
+        assertEquals(3.0, chamber.getWaterLevel(), 1e-9);
         assertFalse(chamber.isLevelWith(GateSide.LOWER));
         assertFalse(chamber.isLevelWith(GateSide.UPPER));
     }
@@ -58,7 +58,7 @@ public class ChamberTest {
         for (int i = 0; i < 10; i++) {
             chamber.drainStep();
         }
-        assertEquals(0, chamber.getWaterLevel());
+        assertEquals(0.0, chamber.getWaterLevel(), 1e-9);
         assertTrue(chamber.isLevelWith(GateSide.LOWER));
         assertFalse(chamber.isLevelWith(GateSide.UPPER));
     }
@@ -146,7 +146,7 @@ public class ChamberTest {
     }
 
     @Test
-    void removeShipThrowsExceptionIfNoShipsInChamber() {
+    void removeNextThrowsExceptionIfChamberIsEmpty() {
         assertThrows(IllegalStateException.class, () -> chamber.removeNext());
     }
 
@@ -169,21 +169,27 @@ public class ChamberTest {
     }
 
     @Test
-    void ConstructorRejectsCapacityLessThanOne() {
-        assertThrows(IllegalArgumentException.class, () -> new Chamber(0,5,1,0, 15));
-        assertThrows(IllegalArgumentException.class, () -> new Chamber(0,5,1,-1, 15));
+    void constructorRejectsCapacityLessThanOne() {
+        assertThrows(IllegalArgumentException.class, () -> new Chamber(0, 5, 1, 0, 15));
+        assertThrows(IllegalArgumentException.class, () -> new Chamber(0, 5, 1, -1, 15));
     }
 
     @Test
-    void addThrowsExceptionIfShipTooWide(){
+    void addThrowsExceptionIfShipTooWide() {
         assertThrows(IllegalStateException.class, () -> chamber.add(new FakeShip(2, 20, "Fake ship A")));
         assertTrue(chamber.isEmpty());
     }
 
     @Test
-    void addAcceptsShipWithMaxChamberWidth(){
-        chamber.add(new FakeShip(2,15,"Fake ship A"));
+    void addAcceptsShipWithMaxChamberWidth() {
+        chamber.add(new FakeShip(2, 15, "Fake ship A"));
         assertFalse(chamber.isEmpty());
         assertEquals(List.of("Fake ship A"), chamber.getOccupantDescriptions());
+    }
+
+    @Test
+    void constructorRejectsWidthLessThanOne() {
+        assertThrows(IllegalArgumentException.class, () -> new Chamber(0, 5, 1, 5, 0));
+        assertThrows(IllegalArgumentException.class, () -> new Chamber(0, 5, 1, 5, -1));
     }
 }

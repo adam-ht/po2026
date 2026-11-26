@@ -26,6 +26,9 @@ public class Chamber {
         if (capacity < 1) {
             throw new IllegalArgumentException("Capacity must be positive");
         }
+        if (width < 1) {
+            throw new IllegalArgumentException("Width must be positive and more than 0");
+        }
         this.capacity = capacity;
         this.lowerLevel = lowerLevel;
         this.waterLevel = lowerLevel;
