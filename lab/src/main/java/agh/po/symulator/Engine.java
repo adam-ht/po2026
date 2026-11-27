@@ -40,6 +40,9 @@ public class Engine extends Component {
 
     public void decreaseRPM(int rpm){
         if(isOn){
+            if(rpm < 0){
+                throw new IllegalArgumentException("RPM cannot be negative");
+            }
             if(currentRPM - rpm >= idleRPM){
                 currentRPM -= rpm;
             } else {
@@ -51,10 +54,6 @@ public class Engine extends Component {
     }
 
     public int getRPM(){
-        return currentRPM;
-    }
-
-    public int getCurrentRPM(){
         return currentRPM;
     }
 }

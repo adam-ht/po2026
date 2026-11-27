@@ -8,8 +8,8 @@ public class Car {
     String licensePlate;
     int topSpeed;
     Position position;
-
-
+    private static final double A = 0.01;
+    private static final double DT = 0.1;
 
     public Car(String maker, String model, Engine engine, Gearbox gearbox, String licensePlate, int topSpeed){
         this.engine = engine;
@@ -30,6 +30,19 @@ public class Car {
         gearbox.shiftNeutral();
     }
 
+    public double getCurrentSpeed() {
+        return A * engine.getRPM() * gearbox.getCurrentGearRatio();
+    }
+
+    public void driveTo(Position target){
+        if(getCurrentSpeed() == 0){
+            throw new IllegalStateException("Car cannot move: engine off or neutral");
+        }
+        while(position.distanceTo(target) > 0){
+            position.moveTo(DT, getCurrentSpeed(), target);
+        }
+    }
+
     public void printInfo(){
         System.out.println("Is on: " + engine.isOn);
         System.out.println("Maker: " + maker);
@@ -39,23 +52,24 @@ public class Car {
         System.out.println("Current gear: " + gearbox.getCurrentGear());
         System.out.println("Current gear ratio: " + gearbox.getCurrentGearRatio());
         System.out.println("Clutch pressed: " + gearbox.clutch.isEngaged());
-        System.out.println("Engine RPM: " + engine.getCurrentRPM());
+        System.out.println("Engine RPM: " + engine.getRPM());
 
     }
 
     public static void main(String[] args){
         Engine engine1 = new Engine("", "", "BXW", 6000);
         Clutch clutch1 = new Clutch("", "");
-        Gearbox gearbox1 = new Gearbox("ZF", "8HP", 8, clutch1);
+        double[] gearRatios = {0.39, 0.68, 0.96, 1.15, 1.28, 1.36, 1.49, 1.62};
+        Gearbox gearbox1 = new Gearbox("ZF", "8HP", clutch1, gearRatios);
 
         Car car = new Car("Seat", "Ibiza", engine1, gearbox1, "SWD07527", 200);
-        car.position.moveTo(1, 5, new Position(5,5));
         car.turnOn();
         car.engine.increaseRPM(2220);
         car.gearbox.engageClutch();
         car.gearbox.shiftUp();
         car.gearbox.shiftUp();
         car.gearbox.disengageClutch();
+        car.driveTo(new Position(1, 5));
         car.printInfo();
 
         car.turnOff();

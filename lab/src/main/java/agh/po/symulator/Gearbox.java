@@ -4,27 +4,43 @@ public class Gearbox extends Component {
     int currentGear;
     int numberOfGears;
     Clutch clutch;
-    double[] gearRatios = {0.5, 1.0, 1.5, 2.0, 2.5};
+    double[] gearRatios;
 
-    public Gearbox(String maker, String model, int numberOfGears, Clutch clutch) {
+    public Gearbox(String maker, String model, Clutch clutch, double[] gearRatios) {
         super(maker, model);
-        this.numberOfGears = numberOfGears;
+        if(gearRatios.length < 1) {
+            throw new IllegalArgumentException("Number of gears cannot be less than 1");
+        }
+        this.numberOfGears = gearRatios.length;
         this.currentGear = 0;
         this.clutch = clutch;
+        this.gearRatios = gearRatios;
     }
 
-    void shiftUp() {
-        if (currentGear < numberOfGears && clutch.isEngaged()) {
-            currentGear++;
+    public void shiftUp() {
+        if (currentGear < numberOfGears) {
+            if(clutch.isEngaged()){
+                currentGear++;
+            } else {
+                throw new IllegalStateException("Clutch not engaged");
+            }
+        } else {
+            throw new IllegalStateException("Cannot shift up");
         }
     }
 
-    void shiftDown(){
-        if (currentGear > 0 && clutch.isEngaged()) {
-            currentGear--;
+    public void shiftDown(){
+        if (currentGear > 0) {
+            if(clutch.isEngaged()){
+                currentGear--;
+            } else {
+                throw new IllegalStateException("Clutch not engaged");
+            }
+        } else {
+            throw new IllegalStateException("Cannot shift down");
         }
     }
-    void shiftNeutral() {
+    public void shiftNeutral() {
         currentGear = 0;
     }
 
@@ -33,7 +49,10 @@ public class Gearbox extends Component {
     }
 
     public double getCurrentGearRatio() {
-        return gearRatios[currentGear];
+        if(currentGear == 0){
+            return 0;
+        }
+        return gearRatios[currentGear-1];
     }
 
     public void engageClutch() {

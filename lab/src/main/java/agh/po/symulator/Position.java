@@ -1,8 +1,5 @@
 package agh.po.symulator;
 
-import java.util.Arrays;
-import java.util.Vector;
-
 public class Position {
     double x;
     double y;
@@ -16,18 +13,36 @@ public class Position {
         this.y = y;
     }
 
-    public void moveTo(double dt, double speed, Position destination) {
+    public double distanceTo(Position destination) {
         double xVect = destination.x - this.x;
         double yVect = destination.y - this.y;
-        double c = Math.sqrt(xVect*xVect + yVect*yVect);
+        return Math.sqrt(xVect*xVect + yVect*yVect);
+    }
+
+    public void moveTo(double dt, double speed, Position destination) {
+        if(destination == null) {
+            throw new NullPointerException("Destination cannot be null");
+        }
+        if(speed < 0) {
+            throw new IllegalArgumentException("Speed cannot be negative");
+        }
+        if(dt < 0) {
+            throw new IllegalArgumentException("Time cannot be negative");
+        }
+
+       double c =  distanceTo(destination);
+
+        if(c <= speed * dt){
+            this.x = destination.x;
+            this.y = destination.y;
+            return;
+        }
+
+        double xVect = destination.x - this.x;
+        double yVect = destination.y - this.y;
         double moveX = dt * xVect * speed / c;
         double moveY = dt * yVect * speed / c;
         this.x += moveX;
         this.y += moveY;
-
-        if(c < speed * dt){
-            this.x = destination.x;
-            this.y = destination.y;
-        }
     }
 }
