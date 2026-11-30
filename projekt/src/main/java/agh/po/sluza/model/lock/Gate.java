@@ -13,7 +13,7 @@ public class Gate {
         if (gateTicks <= 0) {
             throw new IllegalArgumentException("Gate ticks must be positive");
         }
-        this.side = Objects.requireNonNull(side, "Gate ticks must not be null");;
+        this.side = Objects.requireNonNull(side, "Side must not be null");
         this.gateTicks = gateTicks;
 
     }
@@ -40,7 +40,7 @@ public class Gate {
             state = GateState.CLOSING;
             ticksLeft = gateTicks;
         } else {
-            throw new IllegalStateException("Gate is not opened");
+            throw new IllegalStateException("Gate is not open");
         }
     }
 

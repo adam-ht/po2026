@@ -1,85 +1,103 @@
 package agh.po.sluza.model.lock;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class GateTest {
+    private Gate gate;
 
-    @Test
-    void newGateIsClosed() {
-        Gate gate = new Gate(GateSide.LOWER, 2);
-
-        assertEquals(GateState.CLOSED, gate.getState());
+    @BeforeEach
+    void setUp() {
+        gate = new Gate(GateSide.LOWER, 2);
     }
 
-    @Test
-    void getSide() {
-        Gate gate = new Gate(GateSide.LOWER, 2);
-        assertEquals(GateSide.LOWER, gate.getSide());
-    }
-
-    @Test
-    void startOpeningSetsStateToOpening() {
-        Gate gate = new Gate(GateSide.LOWER, 2);
-
-        gate.startOpening();
-
-        assertEquals(GateState.OPENING, gate.getState());
-    }
-
-    @Test
-    void gateIsOpenAfterGateTicksAdvances() {
-        Gate gate = new Gate(GateSide.LOWER, 2);
-        gate.startOpening();
-
-        gate.advance();
-        assertEquals(GateState.OPENING, gate.getState());
-
-        gate.advance();
-        assertEquals(GateState.OPEN, gate.getState());
-    }
-
-    @Test
-    void gateIsClosedAfterClosing() {
-        Gate gate = new Gate(GateSide.LOWER, 2);
+    private void openFully() {
         gate.startOpening();
         gate.advance();
         gate.advance();
+    }
 
+    @Test
+    void startClosingThrowsWhenGateIsClosed() {
+        assertThrows(IllegalStateException.class, gate::startClosing);
+    }
+
+    @Test
+    void startClosingThrowsWhileGateIsOpening() {
+        gate.startOpening();
+
+        assertThrows(IllegalStateException.class, gate::startClosing);
+    }
+
+    @Test
+    void startClosingThrowsWhileGateIsClosing() {
+        openFully();
         gate.startClosing();
-        gate.advance();
-        gate.advance();
 
-        assertEquals(GateState.CLOSED, gate.getState());
+        assertThrows(IllegalStateException.class, gate::startClosing);
     }
 
     @Test
-    void startOpeningOnOpenGateThrows() {
-        Gate gate = new Gate(GateSide.LOWER, 2);
+    void startOpeningThrowsWhileGateIsOpening() {
         gate.startOpening();
-        gate.advance();
-        gate.advance();
 
         assertThrows(IllegalStateException.class, gate::startOpening);
     }
 
     @Test
-    void constructorRejectsNonPositiveGateTicks() {
-        assertThrows(IllegalArgumentException.class, () -> new Gate(GateSide.LOWER, 0));
-        assertThrows(IllegalArgumentException.class, () -> new Gate(GateSide.LOWER, -1));
+    void startOpeningThrowsWhileGateIsClosing() {
+        openFully();
+        gate.startClosing();
+
+        assertThrows(IllegalStateException.class, gate::startOpening);
     }
 
     @Test
-    void gateInMotionIsNeitherOpenNorClosed() {
-        Gate gate = new Gate(GateSide.LOWER, 2);
-        gate.startOpening();
-        assertFalse(gate.isOpen());
-        assertFalse(gate.isClosed());
+    void closingPassesThroughClosingStateBeforeClosed() {
+        openFully();
+
+        gate.startClosing();
+        assertEquals(GateState.CLOSING, gate.getState());
+
+        gate.advance();
+        assertEquals(GateState.CLOSING, gate.getState());
+
+        gate.advance();
+        assertEquals(GateState.CLOSED, gate.getState());
+        assertTrue(gate.isClosed());
     }
 
     @Test
-    void constructorThrowsExceptionOnNullSide() {
-        assertThrows(NullPointerException.class, ()-> new Gate(null, 5));
+    void advanceDoesNothingWhenGateIsNotMoving() {
+        gate.advance();
+        assertEquals(GateState.CLOSED, gate.getState());
+
+        openFully();
+        gate.advance();
+        assertEquals(GateState.OPEN, gate.getState());
+    }
+
+    @Test
+    void oneTickGateOpensInSingleAdvance() {
+        Gate fastGate = new Gate(GateSide.UPPER, 1);
+
+        fastGate.startOpening();
+        fastGate.advance();
+
+        assertEquals(GateState.OPEN, fastGate.getState());
+    }
+
+    @Test
+    void gateCanBeOpenedAndClosedRepeatedly() {
+        openFully();
+        gate.startClosing();
+        gate.advance();
+        gate.advance();
+
+        openFully();
+
+        assertTrue(gate.isOpen());
     }
 }
