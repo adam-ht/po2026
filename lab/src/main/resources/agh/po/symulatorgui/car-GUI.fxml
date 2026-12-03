@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="650.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1">
+   <top>
+      <VBox prefHeight="200.0" prefWidth="100.0" BorderPane.alignment="CENTER">
+         <children>
+            <MenuBar>
+              <menus>
+                <Menu mnemonicParsing="false" text="Plik">
+                  <items>
+                    <MenuItem mnemonicParsing="false" text="Close" />
+                  </items>
+                </Menu>
+                <Menu mnemonicParsing="false" text="Edycja">
+                  <items>
+                    <MenuItem mnemonicParsing="false" text="Delete" />
+                  </items>
+                </Menu>
+                <Menu mnemonicParsing="false" text="Pomoc">
+                  <items>
+                    <MenuItem mnemonicParsing="false" text="About" />
+                  </items>
+                </Menu>
+              </menus>
+            </MenuBar>
+            <HBox prefHeight="100.0" prefWidth="200.0" spacing="8.0">
+               <children>
+                  <Label text="Samochód" />
+                  <ComboBox id="carComboBox" prefWidth="150.0" />
+                  <Button mnemonicParsing="false" text="Dodaj" />
+                  <Button mnemonicParsing="false" text="Usuń" />
+               </children>
+               <padding>
+                  <Insets top="6.0" />
+               </padding>
+            </HBox>
+         </children>
+      </VBox>
+   </top>
+   <left>
+      <VBox prefHeight="200.0" prefWidth="180.0" BorderPane.alignment="CENTER">
+         <children>
+            <TitledPane prefHeight="200.0" prefWidth="200.0" text="Samochód">
+               <content>
+                  <VBox prefHeight="200.0" prefWidth="180.0" spacing="6.0">
+                     <children>
+                        <Label text="Marka" />
+                        <Label text="Model" />
+                        <Label text="Rejestracja" />
+                        <Label text="Vmax" />
+                     </children>
+                     <padding>
+                        <Insets top="8.0" />
+                     </padding>
+                  </VBox>
+               </content>
+            </TitledPane>
+            <TitledPane expanded="false" prefHeight="200.0" prefWidth="200.0" text="Silnik">
+               <content>
+                  <VBox prefHeight="200.0" prefWidth="100.0" spacing="6.0">
+                     <children>
+                        <Label text="Producent" />
+                        <Label text="Model" />
+                        <Label text="Max obroty" />
+                        <Label text="Obroty jałowe" />
+                     </children>
+                     <padding>
+                        <Insets top="8.0" />
+                     </padding>
+                  </VBox>
+               </content></TitledPane>
+            <TitledPane expanded="false" prefHeight="200.0" prefWidth="200.0" text="Skrzynia biegów">
+               <content>
+                  <VBox prefHeight="200.0" prefWidth="100.0" spacing="6.0">
+                     <children>
+                        <Label text="Producent" />
+                        <Label text="Model" />
+                        <Label text="Liczba biegów" />
+                     </children>
+                     <padding>
+                        <Insets top="8.0" />
+                     </padding></VBox>
+               </content></TitledPane>
+            <TitledPane expanded="false" prefHeight="200.0" prefWidth="200.0" text="Sprzęgło">
+               <content>
+                  <VBox prefHeight="200.0" prefWidth="100.0" spacing="6.0">
+                     <children>
+                        <Label text="Producent" />
+                        <Label text="Model" />
+                     </children>
+                     <padding>
+                        <Insets top="8.0" />
+                     </padding>
+                  </VBox>
+               </content></TitledPane>
+         </children></VBox>
+   </left>
+   <center>
+      <Pane prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
+         <children>
+            <Pane layoutX="170.0" layoutY="36.0" prefHeight="200.0" prefWidth="200.0" style="-fx-background-color: #e8f5e9;">
+               <children>
+                  <ImageView fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true" />
+                  <Circle fill="DODGERBLUE" radius="6.0" stroke="BLACK" strokeType="INSIDE" visible="false" />
+               </children>
+            </Pane>
+         </children></Pane>
+   </center>
+   <bottom>
+      <VBox prefHeight="200.0" prefWidth="100.0" BorderPane.alignment="CENTER">
+         <children>
+            <VBox prefHeight="200.0" prefWidth="100.0">
+               <children>
+                  <HBox prefHeight="100.0" prefWidth="200.0">
+                     <children>
+                        <Label maxWidth="1.7976931348623157E308" text="Label" />
+                     </children>
+                  </HBox>
+               </children>
+            </VBox>
+         </children></VBox>
+   </bottom>
+</BorderPane>
