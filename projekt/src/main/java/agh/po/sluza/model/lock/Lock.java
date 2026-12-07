@@ -17,7 +17,7 @@ public class Lock {
         this.chamber = Objects.requireNonNull(chamber);
 
         if(lower.getSide() != GateSide.LOWER || upper.getSide() != GateSide.UPPER){
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Gates are in the wrong order");
         }
     }
 
@@ -47,28 +47,85 @@ public class Lock {
         this.phase = LockPhase.LEVELING_TO_ENTRY;
     }
 
-    private void advanceLevelingToEntry(){
-        if (chamber.isLevelWith(entryGate().getSide())) {
-            entryGate().startOpening();
-            phase = LockPhase.OPENING_ENTRY_GATE;
-        } else if (chamber.getLevelAt(entryGate().getSide()) > chamber.getWaterLevel()) {
+    private boolean levelStep(GateSide target){
+        if(chamber.isLevelWith(target)){
+            return true;
+        }
+        if(chamber.getLevelAt(target) > chamber.getWaterLevel()){
             chamber.fillStep();
         } else {
             chamber.drainStep();
         }
+        return false;
+    }
+
+    private void advanceLevelingToEntry(){
+        if(levelStep(entryGate().getSide())){
+            entryGate().startOpening();
+            phase = LockPhase.OPENING_ENTRY_GATE;
+        }
+    }
+
+    private void advanceLevelingToExit() {
+        if(levelStep(exitGate().getSide())){
+            exitGate().startOpening();
+            phase = LockPhase.OPENING_EXIT_GATE;
+        }
     }
 
     private void advanceOpeningEntryGate(){
-
+        if(entryGate().isOpen()){
+            phase = LockPhase.BOARDING;
+        } else {
+            entryGate().advance();
+        }
     }
 
+    private void advanceClosingEntryGate(){
+        if(entryGate().isClosed()){
+            phase = LockPhase.LEVELING_TO_EXIT;
+        } else {
+            entryGate().advance();
+        }
+    }
+
+    private void advanceOpeningExitGate() {
+        if(exitGate().isOpen()){
+            phase = LockPhase.UNBOARDING;
+        } else {
+            exitGate().advance();
+        }
+    }
+
+    private void advanceBoarding(){
+        entryGate().startClosing();
+        phase = LockPhase.CLOSING_ENTRY_GATE;
+    }
+
+    private void advanceUnboarding(){
+        exitGate().startClosing();
+        phase = LockPhase.CLOSING_EXIT_GATE;
+    }
+
+    private void advanceClosingExitGate() {
+        if(exitGate().isClosed()){
+            phase = LockPhase.WAITING;
+        } else {
+            exitGate().advance();
+        }
+    }
 
     public void advance() {
         switch (phase){
             case WAITING -> {}
             case LEVELING_TO_ENTRY -> advanceLevelingToEntry();
             case OPENING_ENTRY_GATE -> advanceOpeningEntryGate();
-            default -> throw new IllegalStateException("Phase not implemented yet" + phase);
+            case BOARDING -> advanceBoarding();
+            case CLOSING_ENTRY_GATE -> advanceClosingEntryGate();
+            case LEVELING_TO_EXIT -> advanceLevelingToExit();
+            case OPENING_EXIT_GATE -> advanceOpeningExitGate();
+            case UNBOARDING -> advanceUnboarding();
+            case CLOSING_EXIT_GATE -> advanceClosingExitGate();
         }
     }
 }
