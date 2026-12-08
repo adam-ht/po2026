@@ -47,6 +47,28 @@ public class Lock {
         this.phase = LockPhase.LEVELING_TO_ENTRY;
     }
 
+    private void advanceOpening(Gate gate, LockPhase nextPhase) {
+        if (gate.isOpen()) {
+            phase = nextPhase;
+        } else {
+            gate.advance();
+        }
+    }
+
+    private void advanceClosing(Gate gate, LockPhase nextPhase) {
+        if (gate.isClosed()) {
+            phase = nextPhase;
+        } else {
+            gate.advance();
+        }
+    }
+    private void advanceLeveling(Gate gate, LockPhase nextPhase) {
+        if (levelStep(gate.getSide())) {
+            gate.startOpening();
+            phase = nextPhase;
+        }
+    }
+
     private boolean levelStep(GateSide target){
         if(chamber.isLevelWith(target)){
             return true;
@@ -57,44 +79,6 @@ public class Lock {
             chamber.drainStep();
         }
         return false;
-    }
-
-    private void advanceLevelingToEntry(){
-        if(levelStep(entryGate().getSide())){
-            entryGate().startOpening();
-            phase = LockPhase.OPENING_ENTRY_GATE;
-        }
-    }
-
-    private void advanceLevelingToExit() {
-        if(levelStep(exitGate().getSide())){
-            exitGate().startOpening();
-            phase = LockPhase.OPENING_EXIT_GATE;
-        }
-    }
-
-    private void advanceOpeningEntryGate(){
-        if(entryGate().isOpen()){
-            phase = LockPhase.BOARDING;
-        } else {
-            entryGate().advance();
-        }
-    }
-
-    private void advanceClosingEntryGate(){
-        if(entryGate().isClosed()){
-            phase = LockPhase.LEVELING_TO_EXIT;
-        } else {
-            entryGate().advance();
-        }
-    }
-
-    private void advanceOpeningExitGate() {
-        if(exitGate().isOpen()){
-            phase = LockPhase.UNBOARDING;
-        } else {
-            exitGate().advance();
-        }
     }
 
     private void advanceBoarding(){
@@ -118,14 +102,14 @@ public class Lock {
     public void advance() {
         switch (phase){
             case WAITING -> {}
-            case LEVELING_TO_ENTRY -> advanceLevelingToEntry();
-            case OPENING_ENTRY_GATE -> advanceOpeningEntryGate();
+            case LEVELING_TO_ENTRY  -> advanceLeveling(entryGate(), LockPhase.OPENING_ENTRY_GATE);
+            case OPENING_ENTRY_GATE -> advanceOpening(entryGate(), LockPhase.BOARDING);
             case BOARDING -> advanceBoarding();
-            case CLOSING_ENTRY_GATE -> advanceClosingEntryGate();
-            case LEVELING_TO_EXIT -> advanceLevelingToExit();
-            case OPENING_EXIT_GATE -> advanceOpeningExitGate();
+            case CLOSING_ENTRY_GATE -> advanceClosing(entryGate(), LockPhase.LEVELING_TO_EXIT);
+            case LEVELING_TO_EXIT   -> advanceLeveling(exitGate(), LockPhase.OPENING_EXIT_GATE);
+            case OPENING_EXIT_GATE  -> advanceOpening(exitGate(), LockPhase.UNBOARDING);
             case UNBOARDING -> advanceUnboarding();
-            case CLOSING_EXIT_GATE -> advanceClosingExitGate();
+            case CLOSING_EXIT_GATE  -> advanceClosing(exitGate(), LockPhase.WAITING);
         }
     }
 }
