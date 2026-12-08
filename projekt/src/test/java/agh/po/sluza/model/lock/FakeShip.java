@@ -1,6 +1,7 @@
 package agh.po.sluza.model.lock;
 
-import agh.po.sluza.model.ship.Ship;
+import agh.po.sluza.model.ship.*;
+
 
 class FakeShip implements Ship {
     private final int length;
@@ -24,5 +25,16 @@ class FakeShip implements Ship {
     public String getDescription() {
         return description;
     }
+
+    @Override public int getId() { throw new UnsupportedOperationException(); }
+    @Override public ShipType getType() { throw new UnsupportedOperationException(); }
+    @Override public Direction getDirection() { throw new UnsupportedOperationException(); }
+    @Override public int getArrivalTick() { throw new UnsupportedOperationException(); }
+    @Override public int getBoardingTicks() { throw new UnsupportedOperationException(); }
+    @Override public int getBasePriority() { throw new UnsupportedOperationException(); }
+    @Override public int getEffectivePriority(int currentTick, int agingStep) { throw new UnsupportedOperationException(); }
+    @Override public int getWaitingTime() { throw new UnsupportedOperationException(); }
+    @Override public void markBoarded(int currentTick) { throw new UnsupportedOperationException(); }
+    @Override public void markExited(int currentTick) { throw new UnsupportedOperationException(); }
 
 }
