@@ -21,6 +21,36 @@ public class Car {
         this.model = model;
     }
 
+    @Override
+    public String toString() {
+        return maker + " " + model + " (" + licensePlate + ")";
+    }
+
+    public Engine getEngine(){
+        return engine;
+    }
+
+    public Gearbox getGearbox(){
+        return gearbox;
+    }
+
+
+    public String getMaker(){
+        return maker;
+    }
+
+    public String getModel(){
+        return model;
+    }
+
+    public String getLicensePlate(){
+        return licensePlate;
+    }
+
+    public int getTopSpeed() {
+        return topSpeed;
+    }
+
     public void turnOn(){
         engine.turnOn();
     }

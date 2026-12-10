@@ -29,6 +29,10 @@ public class Gearbox extends Component {
         }
     }
 
+    public int getNumberOfGears() {
+        return numberOfGears;
+    }
+
     public void shiftDown(){
         if (currentGear > 0) {
             if(clutch.isEngaged()){

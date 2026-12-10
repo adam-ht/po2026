@@ -7,7 +7,7 @@
 <?import javafx.scene.shape.*?>
 <?import javafx.scene.text.*?>
 
-<BorderPane prefHeight="650.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1">
+<BorderPane prefHeight="650.0" prefWidth="1000.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="agh.po.symulatorgui.CarController">
    <top>
       <VBox>
          <children>
@@ -224,13 +224,13 @@
 
                   <GridPane hgap="4.0" vgap="4.0">
                      <children>
-                        <Button fx:id="startButton" mnemonicParsing="false" text="Włącz" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                        <Button fx:id="stopButton" mnemonicParsing="false" text="Wyłącz" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                        <Button fx:id="gasUpButton" mnemonicParsing="false" text="Gaz +" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                        <Button fx:id="gasDownButton" mnemonicParsing="false" text="Gaz −" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                        <Button fx:id="gearUpButton" mnemonicParsing="false" text="Bieg ↑" GridPane.columnIndex="2" GridPane.rowIndex="0" />
-                        <Button fx:id="gearDownButton" mnemonicParsing="false" text="Bieg ↓" GridPane.columnIndex="2" GridPane.rowIndex="1" />
-                        <ToggleButton fx:id="clutchButton" mnemonicParsing="false" text="Sprzęgło" GridPane.columnIndex="3" GridPane.rowIndex="0" />
+                        <Button fx:id="startButton" mnemonicParsing="false" onAction="#onStartButton" text="Włącz" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                        <Button fx:id="stopButton" mnemonicParsing="false" onAction="#onStopButton" text="Wyłącz" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                        <Button fx:id="gasUpButton" mnemonicParsing="false" onAction="#onGasUpButton" text="Gaz +" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                        <Button fx:id="gasDownButton" mnemonicParsing="false" onAction="#onGasDownButton" text="Gaz −" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                        <Button fx:id="gearUpButton" mnemonicParsing="false" onAction="#onGearUpButton" text="Bieg ↑" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+                        <Button fx:id="gearDownButton" mnemonicParsing="false" onAction="#onGearDownButton" text="Bieg ↓" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                        <ToggleButton fx:id="clutchButton" mnemonicParsing="false" onAction="#onClutchButton" text="Sprzęgło" GridPane.columnIndex="3" GridPane.rowIndex="0" />
                      </children>
                      <columnConstraints>
                         <ColumnConstraints />

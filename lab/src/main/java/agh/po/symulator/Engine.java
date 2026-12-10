@@ -1,9 +1,9 @@
 package agh.po.symulator;
 
 public class Engine extends Component {
-    int maxRPM;
+    public int maxRPM;
     int currentRPM;
-    final int idleRPM = 800;
+    public final int idleRPM = 800;
     boolean isOn;
     String name;
 
