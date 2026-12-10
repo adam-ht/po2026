@@ -1,0 +1,11 @@
+.root {
+    -fx-base: #2b2b2b;
+    -fx-background: #1e1e1e;
+    -fx-control-inner-background: #252525;
+    -fx-accent: #378add;
+    -fx-focus-color: #378add;
+    -fx-faint-focus-color: transparent;
+}
+.map     { -fx-background-color: #1f3326; }
+.pill    { -fx-background-color: #3a3a3a; -fx-background-radius: 6; -fx-padding: 2 8; }
+.caption { -fx-text-fill: #9a9a9a; }

@@ -7,6 +7,7 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.Arc;
 import javafx.scene.shape.Circle;
@@ -52,8 +53,12 @@ public class CarController {
     public ImageView carImage;
     public Accordion detailsAccordion;
     public TitledPane carPane;
+    public CheckMenuItem darkModeMenuItem;
+    public BorderPane rootPane;
     private Car car;
     private final PauseTransition statusTimer = new PauseTransition(Duration.seconds(3));
+    private final String darkCss = getClass().getResource("dark.css").toExternalForm();
+
 
 
     Engine vwEngine = new Engine("VW", "BXW", 6200);
@@ -105,6 +110,17 @@ public class CarController {
         });
         selectFirstCar();
         detailsAccordion.setExpandedPane(carPane);
+        darkModeMenuItem.setSelected(false);
+        onDarkModeMenuItem();
+    }
+
+    @FXML
+    private void onDarkModeMenuItem(){
+        if (darkModeMenuItem.isSelected()) {
+            rootPane.getStylesheets().add(darkCss);
+        } else {
+            rootPane.getStylesheets().remove(darkCss);
+        }
     }
 
     @FXML
@@ -191,6 +207,7 @@ public class CarController {
 //        alert.setTitle("Błąd");
 //        alert.setHeaderText(null);
 //        alert.setContentText(message);
+//        alert.getDialogPane().getStylesheets().add(getClass().getResource("dark.css").toExternalForm());
 //        alert.showAndWait();
     }
 
