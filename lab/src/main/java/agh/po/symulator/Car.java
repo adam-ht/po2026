@@ -1,5 +1,9 @@
 package agh.po.symulator;
 
+import com.sun.javafx.scene.layout.ScaledMath;
+
+import static com.sun.javafx.scene.layout.ScaledMath.round;
+
 public class Car {
     Engine engine;
     Gearbox gearbox;
@@ -24,6 +28,10 @@ public class Car {
     @Override
     public String toString() {
         return maker + " " + model + " (" + licensePlate + ")";
+    }
+
+    public Position getPosition() {
+        return position;
     }
 
     public Engine getEngine(){
@@ -61,7 +69,14 @@ public class Car {
     }
 
     public double getCurrentSpeed() {
-        return A * engine.getRPM() * gearbox.getCurrentGearRatio();
+        if (gearbox.getClutch().isEngaged()) {
+            return 0.0;
+        }
+        double scaled = ScaledMath.rint(A * engine.getRPM() * gearbox.getCurrentGearRatio(), 2);
+        if (scaled > topSpeed) {
+            return topSpeed;
+        }
+        return scaled;
     }
 
     public void driveTo(Position target){
@@ -87,7 +102,7 @@ public class Car {
     }
 
     public static void main(String[] args){
-        Engine engine1 = new Engine("", "", "BXW", 6000);
+        Engine engine1 = new Engine("", "", 6000);
         Clutch clutch1 = new Clutch("", "");
         double[] gearRatios = {0.39, 0.68, 0.96, 1.15, 1.28, 1.36, 1.49, 1.62};
         Gearbox gearbox1 = new Gearbox("ZF", "8HP", clutch1, gearRatios);

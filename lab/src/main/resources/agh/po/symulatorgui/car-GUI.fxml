@@ -20,7 +20,7 @@
                   </Menu>
                   <Menu mnemonicParsing="false" text="Edycja">
                      <items>
-                        <MenuItem fx:id="removeCarMenuItem" mnemonicParsing="false" text="Usuń samochód" />
+                        <MenuItem fx:id="removeCarMenuItem" mnemonicParsing="false" onAction="#onRemoveCarButton" text="Usuń samochód" />
                      </items>
                   </Menu>
                   <Menu mnemonicParsing="false" text="Pomoc">
@@ -35,7 +35,7 @@
                   <Label text="Samochód" />
                   <ComboBox fx:id="carComboBox" prefWidth="200.0" />
                   <Button fx:id="addCarButton" mnemonicParsing="false" text="Dodaj" />
-                  <Button fx:id="removeCarButton" mnemonicParsing="false" text="Usuń" />
+                  <Button fx:id="removeCarButton" mnemonicParsing="false" onAction="#onRemoveCarButton" text="Usuń" />
                </children>
                <padding>
                   <Insets bottom="6.0" left="8.0" right="8.0" top="6.0" />
@@ -48,101 +48,105 @@
    <left>
       <VBox prefWidth="200.0" spacing="6.0">
          <children>
-            <TitledPane text="Samochód">
-               <content>
-                  <GridPane hgap="8.0" vgap="6.0">
-                     <children>
-                        <Label text="Marka" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                        <Label fx:id="carMakerLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                        <Label text="Model" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                        <Label fx:id="carModelLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                        <Label text="Rejestracja" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="2" />
-                        <Label fx:id="carPlateLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                        <Label text="Vmax" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="3" />
-                        <Label fx:id="carTopSpeedLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-                     </children>
-                     <columnConstraints>
-                        <ColumnConstraints />
-                        <ColumnConstraints />
-                     </columnConstraints>
-                     <rowConstraints>
-                        <RowConstraints />
-                        <RowConstraints />
-                        <RowConstraints />
-                        <RowConstraints />
-                     </rowConstraints>
-                  </GridPane>
-               </content>
-            </TitledPane>
-            <TitledPane expanded="false" text="Silnik">
-               <content>
-                  <GridPane hgap="8.0" vgap="6.0">
-                     <children>
-                        <Label text="Producent" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                        <Label fx:id="engineMakerLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                        <Label text="Model" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                        <Label fx:id="engineModelLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                        <Label text="Max obroty" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="2" />
-                        <Label fx:id="engineMaxRpmLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                        <Label text="Obroty jałowe" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="3" />
-                        <Label fx:id="engineIdleRpmLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-                     </children>
-                     <columnConstraints>
-                        <ColumnConstraints />
-                        <ColumnConstraints />
-                     </columnConstraints>
-                     <rowConstraints>
-                        <RowConstraints />
-                        <RowConstraints />
-                        <RowConstraints />
-                        <RowConstraints />
-                     </rowConstraints>
-                  </GridPane>
-               </content>
-            </TitledPane>
-            <TitledPane expanded="false" text="Skrzynia biegów">
-               <content>
-                  <GridPane hgap="8.0" vgap="6.0">
-                     <children>
-                        <Label text="Producent" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                        <Label fx:id="gearboxMakerLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                        <Label text="Model" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                        <Label fx:id="gearboxModelLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                        <Label text="Liczba biegów" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="2" />
-                        <Label fx:id="gearboxGearsLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                     </children>
-                     <columnConstraints>
-                        <ColumnConstraints />
-                        <ColumnConstraints />
-                     </columnConstraints>
-                     <rowConstraints>
-                        <RowConstraints />
-                        <RowConstraints />
-                        <RowConstraints />
-                     </rowConstraints>
-                  </GridPane>
-               </content>
-            </TitledPane>
-            <TitledPane expanded="false" text="Sprzęgło">
-               <content>
-                  <GridPane hgap="8.0" vgap="6.0">
-                     <children>
-                        <Label text="Producent" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                        <Label fx:id="clutchMakerLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                        <Label text="Model" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                        <Label fx:id="clutchModelLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                     </children>
-                     <columnConstraints>
-                        <ColumnConstraints />
-                        <ColumnConstraints />
-                     </columnConstraints>
-                     <rowConstraints>
-                        <RowConstraints />
-                        <RowConstraints />
-                     </rowConstraints>
-                  </GridPane>
-               </content>
-            </TitledPane>
+            <Accordion fx:id="detailsAccordion">
+               <panes>
+                  <TitledPane text="Samochód" fx:id="carPane">
+                     <content>
+                        <GridPane hgap="8.0" vgap="6.0">
+                           <children>
+                              <Label text="Marka" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                              <Label fx:id="carMakerLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                              <Label text="Model" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                              <Label fx:id="carModelLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                              <Label text="Rejestracja" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                              <Label fx:id="carPlateLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                              <Label text="Vmax" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                              <Label fx:id="carTopSpeedLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                           </children>
+                           <columnConstraints>
+                              <ColumnConstraints />
+                              <ColumnConstraints />
+                           </columnConstraints>
+                           <rowConstraints>
+                              <RowConstraints />
+                              <RowConstraints />
+                              <RowConstraints />
+                              <RowConstraints />
+                           </rowConstraints>
+                        </GridPane>
+                     </content>
+                  </TitledPane>
+                  <TitledPane expanded="false" text="Silnik">
+                     <content>
+                        <GridPane hgap="8.0" vgap="6.0">
+                           <children>
+                              <Label text="Producent" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                              <Label fx:id="engineMakerLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                              <Label text="Model" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                              <Label fx:id="engineModelLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                              <Label text="Max obroty" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                              <Label fx:id="engineMaxRpmLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                              <Label text="Obroty jałowe" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                              <Label fx:id="engineIdleRpmLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                           </children>
+                           <columnConstraints>
+                              <ColumnConstraints />
+                              <ColumnConstraints />
+                           </columnConstraints>
+                           <rowConstraints>
+                              <RowConstraints />
+                              <RowConstraints />
+                              <RowConstraints />
+                              <RowConstraints />
+                           </rowConstraints>
+                        </GridPane>
+                     </content>
+                  </TitledPane>
+                  <TitledPane expanded="false" text="Skrzynia biegów">
+                     <content>
+                        <GridPane hgap="8.0" vgap="6.0">
+                           <children>
+                              <Label text="Producent" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                              <Label fx:id="gearboxMakerLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                              <Label text="Model" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                              <Label fx:id="gearboxModelLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                              <Label text="Liczba biegów" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                              <Label fx:id="gearboxGearsLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                           </children>
+                           <columnConstraints>
+                              <ColumnConstraints />
+                              <ColumnConstraints />
+                           </columnConstraints>
+                           <rowConstraints>
+                              <RowConstraints />
+                              <RowConstraints />
+                              <RowConstraints />
+                           </rowConstraints>
+                        </GridPane>
+                     </content>
+                  </TitledPane>
+                  <TitledPane expanded="false" text="Sprzęgło">
+                     <content>
+                        <GridPane hgap="8.0" vgap="6.0">
+                           <children>
+                              <Label text="Producent" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                              <Label fx:id="clutchMakerLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                              <Label text="Model" textFill="#6b6b6b" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                              <Label fx:id="clutchModelLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                           </children>
+                           <columnConstraints>
+                              <ColumnConstraints />
+                              <ColumnConstraints />
+                           </columnConstraints>
+                           <rowConstraints>
+                              <RowConstraints />
+                              <RowConstraints />
+                           </rowConstraints>
+                        </GridPane>
+                     </content>
+                  </TitledPane>
+               </panes>
+            </Accordion>
          </children>
          <padding>
             <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
@@ -151,7 +155,7 @@
    </left>
 
    <center>
-      <Pane fx:id="mapPane" style="-fx-background-color: #e8f5e9;">
+      <Pane fx:id="mapPane" style="-fx-background-color: #6ef579;">
          <children>
             <ImageView fx:id="carImage" fitWidth="48.0" layoutX="40.0" layoutY="40.0" pickOnBounds="true" preserveRatio="true">
                <image>
@@ -185,7 +189,7 @@
                      </children>
                   </Pane>
 
-                  <VBox alignment="CENTER">
+                  <VBox alignment="CENTER" minWidth="80.0" prefWidth="80.0">
                      <children>
                         <Label fx:id="speedLabel" text="0.0">
                            <font>
@@ -200,7 +204,7 @@
                      </children>
                   </VBox>
 
-                  <VBox alignment="CENTER" style="-fx-border-color: #b4b2a9; -fx-border-radius: 8; -fx-padding: 2 12;">
+                  <VBox alignment="CENTER" minWidth="50.0" prefWidth="50.0" style="-fx-border-color: #b4b2a9; -fx-border-radius: 8; -fx-padding: 2 12;">
                      <children>
                         <Label fx:id="gearLabel" text="N">
                            <font>
@@ -217,8 +221,8 @@
 
                   <VBox spacing="4.0">
                      <children>
-                        <Label fx:id="engineLabel" style="-fx-background-color: #f1efe8; -fx-background-radius: 6; -fx-padding: 2 8;" text="silnik OFF" />
-                        <Label fx:id="clutchLabel" style="-fx-background-color: #f1efe8; -fx-background-radius: 6; -fx-padding: 2 8;" text="sprzęgło zwolnione" />
+                        <Label fx:id="engineLabel" minWidth="140.0" prefWidth="140.0" style="-fx-background-color: #f1efe8; -fx-background-radius: 6; -fx-padding: 2 8;" text="silnik OFF" />
+                        <Label fx:id="clutchLabel" minWidth="140.0" prefWidth="140.0" style="-fx-background-color: #f1efe8; -fx-background-radius: 6; -fx-padding: 2 8;" text="sprzęgło zwolnione" />
                      </children>
                   </VBox>
 
@@ -257,7 +261,7 @@
                </padding>
             </HBox>
 
-            <Label fx:id="statusLabel" maxWidth="1.7976931348623157E308" text="">
+            <Label fx:id="statusLabel" maxWidth="1.7976931348623157E308" minHeight="24.0" prefHeight="24.0" text="">
                <padding>
                   <Insets bottom="4.0" left="10.0" right="10.0" top="4.0" />
                </padding>

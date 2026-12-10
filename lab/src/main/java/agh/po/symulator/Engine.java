@@ -5,12 +5,14 @@ public class Engine extends Component {
     int currentRPM;
     public final int idleRPM = 800;
     boolean isOn;
-    String name;
 
-    public Engine(String maker, String model, String name, int maxRPM){
+    public Engine(String maker, String model, int maxRPM){
         super(maker, model);
-        this.name = name;
         this.maxRPM = maxRPM;
+    }
+
+    public boolean isOn() {
+        return isOn;
     }
 
     public void turnOn(){

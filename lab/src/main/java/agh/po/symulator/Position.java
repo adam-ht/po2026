@@ -45,4 +45,12 @@ public class Position {
         this.x += moveX;
         this.y += moveY;
     }
+
+    public double getX(){
+        return x;
+    }
+
+    public double getY(){
+        return y;
+    }
 }

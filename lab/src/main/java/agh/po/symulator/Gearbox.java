@@ -66,4 +66,8 @@ public class Gearbox extends Component {
     public void disengageClutch() {
         clutch.disengage();
     }
+
+    public boolean isEngaged() {return clutch.isEngaged();}
+
+    public Clutch getClutch(){ return clutch; }
 }
