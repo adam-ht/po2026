@@ -6,13 +6,19 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.Arc;
 import javafx.scene.shape.Circle;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 import javafx.util.Duration;
+
+import java.io.IOException;
 
 public class CarController implements CarListener {
     private final ObservableList<Car> cars = FXCollections.observableArrayList();
@@ -59,26 +65,31 @@ public class CarController implements CarListener {
     public Button goToButton;
     private Car car;
     private Position pos;
+    public Label engineWeightLabel, enginePriceLabel;
+    public Label gearboxWeightLabel, gearboxPriceLabel;
+    public Label clutchWeightLabel, clutchPriceLabel;
+    public Label carWeightLabel;
+
     private final PauseTransition statusTimer = new PauseTransition(Duration.seconds(3));
     private final String darkCss = getClass().getResource("dark.css").toExternalForm();
 
 
 
-    Engine vwEngine = new Engine("VW", "BXW", 0, 0, 6200);
-    Engine bmwEngine = new Engine("BMW", "B58", 0, 0, 7200);
-    Engine subaruEngine = new Engine("Subaru", "FB25", 0, 0, 6700);
-    Engine mazdaEngine = new Engine("Mazda", "13B-REW", 0, 0, 8000);
-    Clutch clutch = new Clutch("Sachs", "Performance", 0, 0);
-    Clutch clutch2 = new Clutch("Sachs", "Performance", 0, 0);
-    Clutch clutch3 = new Clutch("Sachs", "Performance", 0, 0);
-    Clutch clutch4 = new Clutch("Sachs", "Performance", 0, 0);
+    Engine vwEngine = new Engine("VW", "BXW", 128, 2000, 6200);
+    Engine bmwEngine = new Engine("BMW", "B58", 185, 15000, 7200);
+    Engine subaruEngine = new Engine("Subaru", "FB25", 140, 6000, 6700);
+    Engine mazdaEngine = new Engine("Mazda", "13B-REW", 120, 12000, 8000);
+    Clutch clutch = new Clutch("Sachs", "Performance", 12, 600);
+    Clutch clutch2 = new Clutch("Sachs", "Performance", 12, 600);
+    Clutch clutch3 = new Clutch("Sachs", "Performance", 12, 600);
+    Clutch clutch4 = new Clutch("Sachs", "Performance", 12, 600);
     double[] eightSP = {0.67, 0.84, 1, 1.29, 1.67, 2.11, 3.14, 4.71};
     double[] fiveSP = {1, 1.24, 1.67, 2.49, 4.21};
     double[] sixSP = {0.851, 1, 1.234, 1.665, 2.496, 4.35};
-    Gearbox bmwGB = new Gearbox("ZF", "8HP", 0, 0, clutch, eightSP);
-    Gearbox vwGB = new Gearbox("ZF", "S5", 0, 0, clutch2, fiveSP);
-    Gearbox mazdaGB = new Gearbox("ZF", "S5", 0, 0, clutch3, fiveSP);
-    Gearbox subaruGB = new Gearbox("ZF", "6HP", 0, 0, clutch4, sixSP);
+    Gearbox bmwGB = new Gearbox("ZF", "8HP", 50, 6000, clutch, eightSP);
+    Gearbox vwGB = new Gearbox("ZF", "S5", 32, 2400, clutch2, fiveSP);
+    Gearbox mazdaGB = new Gearbox("ZF", "S5", 32, 2400, clutch3, fiveSP);
+    Gearbox subaruGB = new Gearbox("ZF", "6HP", 36, 3600, clutch4, sixSP);
 
     @Override
     public void update(){
@@ -92,13 +103,23 @@ public class CarController implements CarListener {
         refresh();
     }
 
-    private void showComponent (Component c, Label makerLabel, Label modelLabel) {
+    private void showComponent(Component c, Label makerLabel, Label modelLabel,
+                               Label weightLabel, Label priceLabel) {
         makerLabel.setText(c.getMaker());
         modelLabel.setText(c.getModel());
+        weightLabel.setText(c.getWeight() + " kg");
+        priceLabel.setText(String.format("%.2f zł", c.getPrice()));
     }
 
     private void clearLabels(Label... labels) {
         for (Label l : labels) l.setText("—");
+    }
+
+    public boolean isPlateTaken(String plate) {
+        for (Car c : cars) {
+            if (c.getLicensePlate().equalsIgnoreCase(plate)) return true;
+        }
+        return false;
     }
 
     @FXML
@@ -117,10 +138,12 @@ public class CarController implements CarListener {
         darkModeMenuItem.setSelected(false);
         onDarkModeMenuItem();
         mapPane.setOnMouseClicked(event -> {
+            if(!car.isMoving()){
             pos = new Position(event.getX(), event.getY());
             targetMarker.setCenterX(event.getX());
             targetMarker.setCenterY(event.getY());
             targetMarker.setVisible(true);
+            }
         });
     }
 
@@ -135,7 +158,12 @@ public class CarController implements CarListener {
 
     @FXML
     private void onStartButton() {
-        car.turnOn();
+        try{
+            car.turnOn();
+        } catch (Exception e) {
+            showException(e.getMessage());
+        }
+
     }
 
     @FXML
@@ -174,6 +202,7 @@ public class CarController implements CarListener {
     @FXML
     private void onRemoveCarButton() {
         if(car == null) return;
+        car.interrupt();
         cars.remove(car);
         if(cars.isEmpty()) {
             setActive(null);
@@ -213,10 +242,49 @@ public class CarController implements CarListener {
             return;
         }
         try{
-            car.driveTo(pos,10);
+            car.setTarget(pos);
         } catch (Exception e) {
             showException(e.getMessage());
         }
+    }
+
+    @FXML
+    private void onAddCarButton() throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("add-car.fxml"));
+        Stage stage = new Stage();
+        stage.setScene(new Scene(loader.load()));
+        stage.setTitle("Dodaj nowy samochód");
+        stage.initOwner(rootPane.getScene().getWindow());
+        stage.initModality(Modality.WINDOW_MODAL);
+        if (darkModeMenuItem.isSelected()) {
+            stage.getScene().getStylesheets().add(darkCss);
+        }
+        AddCarController ctrl = loader.getController();
+        ctrl.setMainController(this);
+        stage.show();
+    }
+
+    @FXML
+    private void onAboutMenuItem() {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Informacje");
+        alert.setHeaderText(null);
+        alert.setContentText("Program na zaliczenie ćwiczeń wykonany przez Jana Ryszkę");
+        if (darkModeMenuItem.isSelected()) {
+            alert.getDialogPane().getStylesheets().add(getClass().getResource("dark.css").toExternalForm());
+        }
+        alert.showAndWait();
+    }
+
+    @FXML
+    private void onCloseMenuItem() {
+        Platform.exit();
+    }
+
+    public void addCar(Car nowy) {
+        cars.add(nowy);
+        carComboBox.getSelectionModel().select(nowy);
+        setActive(nowy);
     }
 
     private void showException(String message) {
@@ -248,8 +316,10 @@ public class CarController implements CarListener {
                     engineMakerLabel, engineModelLabel, engineMaxRpmLabel, engineIdleRpmLabel,
                     gearboxMakerLabel, gearboxModelLabel, gearboxGearsLabel,
                     clutchMakerLabel, clutchModelLabel, engineLabel, clutchLabel,
-                    gearLabel, rpmLabel, speedLabel);
+                    gearLabel, rpmLabel, speedLabel, carWeightLabel, enginePriceLabel, engineWeightLabel, clutchPriceLabel, clutchWeightLabel, gearboxWeightLabel, gearboxPriceLabel);
             rpmArc.setLength(0);
+            carImage.setVisible(false);
+            targetMarker.setVisible(false);
             return;
         }
 
@@ -279,16 +349,19 @@ public class CarController implements CarListener {
 
         speedLabel.setText(String.format("%.1f", car.getCurrentSpeed()));
 
+        goToButton.setDisable(noCar || car.isMoving());
+
         carMakerLabel.setText(car.getMaker());
         carModelLabel.setText(car.getModel());
         carPlateLabel.setText(car.getLicensePlate());
         carTopSpeedLabel.setText("" + car.getTopSpeed());
         engineIdleRpmLabel.setText("" + car.getEngine().idleRPM);
         engineMaxRpmLabel.setText("" + car.getEngine().maxRPM);
-        showComponent(car.getEngine(), engineMakerLabel, engineModelLabel);
-        showComponent(car.getGearbox(), gearboxMakerLabel, gearboxModelLabel);
+        showComponent(car.getEngine(), engineMakerLabel, engineModelLabel, engineWeightLabel, enginePriceLabel);
+        showComponent(car.getGearbox(), gearboxMakerLabel, gearboxModelLabel, gearboxWeightLabel, gearboxPriceLabel);
         gearboxGearsLabel.setText("" + car.getGearbox().getNumberOfGears());
-        showComponent(car.getGearbox().getClutch(), clutchMakerLabel, clutchModelLabel);
+        showComponent(car.getGearbox().getClutch(), clutchMakerLabel, clutchModelLabel, clutchWeightLabel, clutchPriceLabel);
+        carWeightLabel.setText(car.getWeight() + " kg");
 
         carImage.setTranslateX(car.getPosition().getX());
         carImage.setTranslateY(car.getPosition().getY());

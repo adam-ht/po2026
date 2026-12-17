@@ -15,7 +15,7 @@
                <menus>
                   <Menu mnemonicParsing="false" text="Plik">
                      <items>
-                        <MenuItem fx:id="closeMenuItem" mnemonicParsing="false" text="Zamknij" />
+                        <MenuItem fx:id="closeMenuItem" mnemonicParsing="false" text="Zamknij" onAction="#onCloseMenuItem"/>
                      </items>
                   </Menu>
                   <Menu mnemonicParsing="false" text="Edycja">
@@ -30,7 +30,7 @@
                   </Menu>
                   <Menu mnemonicParsing="false" text="Pomoc">
                      <items>
-                        <MenuItem fx:id="aboutMenuItem" mnemonicParsing="false" text="O programie" />
+                        <MenuItem fx:id="aboutMenuItem" mnemonicParsing="false" text="O programie" onAction="#onAboutMenuItem" />
                      </items>
                   </Menu>
                </menus>
@@ -39,7 +39,7 @@
                <children>
                   <Label text="Samochód" />
                   <ComboBox fx:id="carComboBox" prefWidth="200.0" />
-                  <Button fx:id="addCarButton" mnemonicParsing="false" text="Dodaj" />
+                  <Button fx:id="addCarButton" mnemonicParsing="false" text="Dodaj" onAction="#onAddCarButton" />
                   <Button fx:id="removeCarButton" mnemonicParsing="false" onAction="#onRemoveCarButton" text="Usuń" />
                </children>
                <padding>
@@ -67,6 +67,8 @@
                               <Label fx:id="carPlateLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                               <Label text="Vmax" styleClass="caption"  GridPane.columnIndex="0" GridPane.rowIndex="3" />
                               <Label fx:id="carTopSpeedLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                              <Label text="Waga" textFill="#6b6b6b" GridPane.rowIndex="4" GridPane.columnIndex="0" />
+                              <Label fx:id="carWeightLabel" text="—" GridPane.rowIndex="4" GridPane.columnIndex="1" />
                            </children>
                            <columnConstraints>
                               <ColumnConstraints />
@@ -93,6 +95,10 @@
                               <Label fx:id="engineMaxRpmLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                               <Label text="Obroty jałowe" styleClass="caption"  GridPane.columnIndex="0" GridPane.rowIndex="3" />
                               <Label fx:id="engineIdleRpmLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                              <Label text="Waga" textFill="#6b6b6b" GridPane.rowIndex="4" GridPane.columnIndex="0" />
+                              <Label fx:id="engineWeightLabel" text="—" GridPane.rowIndex="4" GridPane.columnIndex="1" />
+                              <Label text="Cena" textFill="#6b6b6b" GridPane.rowIndex="5" GridPane.columnIndex="0" />
+                              <Label fx:id="enginePriceLabel" text="—" GridPane.rowIndex="5" GridPane.columnIndex="1" />
                            </children>
                            <columnConstraints>
                               <ColumnConstraints />
@@ -117,6 +123,10 @@
                               <Label fx:id="gearboxModelLabel"  text="—" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                               <Label text="Liczba biegów" styleClass="caption"  GridPane.columnIndex="0" GridPane.rowIndex="2" />
                               <Label fx:id="gearboxGearsLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                              <Label text="Waga" textFill="#6b6b6b" GridPane.rowIndex="4" GridPane.columnIndex="0" />
+                              <Label fx:id="gearboxWeightLabel" text="—" GridPane.rowIndex="4" GridPane.columnIndex="1" />
+                              <Label text="Cena" textFill="#6b6b6b" GridPane.rowIndex="5" GridPane.columnIndex="0" />
+                              <Label fx:id="gearboxPriceLabel" text="—" GridPane.rowIndex="5" GridPane.columnIndex="1" />
                            </children>
                            <columnConstraints>
                               <ColumnConstraints />
@@ -138,6 +148,10 @@
                               <Label fx:id="clutchMakerLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="0" />
                               <Label text="Model" styleClass="caption"  GridPane.columnIndex="0" GridPane.rowIndex="1" />
                               <Label fx:id="clutchModelLabel" text="—" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                              <Label text="Waga" textFill="#6b6b6b" GridPane.rowIndex="4" GridPane.columnIndex="0" />
+                              <Label fx:id="clutchWeightLabel" text="—" GridPane.rowIndex="4" GridPane.columnIndex="1" />
+                              <Label text="Cena" textFill="#6b6b6b" GridPane.rowIndex="5" GridPane.columnIndex="0" />
+                              <Label fx:id="clutchPriceLabel" text="—" GridPane.rowIndex="5" GridPane.columnIndex="1" />
                            </children>
                            <columnConstraints>
                               <ColumnConstraints />

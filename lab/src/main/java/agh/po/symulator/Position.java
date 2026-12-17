@@ -1,7 +1,5 @@
 package agh.po.symulator;
 
-import javafx.geometry.Pos;
-
 public class Position {
     double x;
     double y;

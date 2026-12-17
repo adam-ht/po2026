@@ -33,6 +33,10 @@ public class Car extends Thread {
         return maker + " " + model + " (" + licensePlate + ")";
     }
 
+    public void setTarget(Position newTarget) {
+        this.destination = newTarget;
+    }
+
     @Override
     public void run() {
         double dt = 0.1;
@@ -110,29 +114,23 @@ public class Car extends Thread {
         if (gearbox.getClutch().isEngaged()) {
             return 0.0;
         }
-        double scaled = A * engine.getRPM() * gearbox.getCurrentGearRatio();;
+        if (!isMoving()){
+            return 0.0;
+        }
+        double scaled = A * engine.getRPM() * gearbox.getCurrentGearRatio();
         if (scaled > topSpeed) {
             return topSpeed;
         }
         return scaled;
     }
 
-    public void driveTo(Position target, int steps){
-        this.destination = target;
-        if(getCurrentSpeed() == 0){
-            throw new IllegalStateException("Car cannot move: engine off or neutral");
-        }
-//        while(position.distanceTo(target) > 0){
-//            position.moveTo(DT, getCurrentSpeed(), target);
-//        }
-        for(int i=0; i< steps && position.distanceTo(target) > 0; i++) {
-            position.moveTo(DT, getCurrentSpeed(), target);
-        }
-        notifyListeners();
-    }
-
     public int getWeight() {
         return engine.getWeight() + gearbox.getWeight() + gearbox.getClutch().getWeight();
+    }
+
+    public boolean isMoving() {
+        Position t = destination;
+        return t != null && !position.matches(t);
     }
 
 

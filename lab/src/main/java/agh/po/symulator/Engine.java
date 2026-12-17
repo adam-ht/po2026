@@ -16,6 +16,9 @@ public class Engine extends Component {
     }
 
     public void turnOn(){
+        if(isOn){
+            throw new IllegalStateException("Silnik już włączony, czy chcesz zapłacić za nowy rozrusznik?");
+        }
         currentRPM = idleRPM;
         isOn = true;
     }
