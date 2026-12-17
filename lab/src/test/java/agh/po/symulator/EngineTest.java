@@ -11,7 +11,7 @@ public class EngineTest {
 
     @Before
     public void setUp() {
-        engine = new Engine("", "", 10000);
+        engine = new Engine("", "", 0, 0, 10000);
     }
 
     @Test

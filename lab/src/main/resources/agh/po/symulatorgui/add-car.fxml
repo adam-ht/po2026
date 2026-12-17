@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="12.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="agh.po.symulatorgui.AddCarController">
+    <padding><Insets top="16" right="16" bottom="16" left="16" /></padding>
+    <GridPane hgap="8.0" vgap="8.0">
+        <Label text="Marka" GridPane.rowIndex="0" />
+        <TextField fx:id="makerTextField" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+        <Label text="Model" GridPane.rowIndex="1" />
+        <TextField fx:id="modelTextField" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+        <Label text="Nr rejestracyjny" GridPane.rowIndex="2" />
+        <TextField fx:id="plateTextField" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+        <Label text="Vmax" GridPane.rowIndex="3" />
+        <TextField fx:id="topSpeedTextField" GridPane.rowIndex="3" GridPane.columnIndex="1" />
+        <Label text="Silnik" GridPane.rowIndex="4" />
+        <ComboBox fx:id="engineComboBox" GridPane.rowIndex="4" GridPane.columnIndex="1" />
+        <Label text="Skrzynia" GridPane.rowIndex="5" />
+        <ComboBox fx:id="gearboxComboBox" GridPane.rowIndex="5" GridPane.columnIndex="1" />
+    </GridPane>
+    <HBox spacing="8.0" alignment="CENTER_RIGHT">
+        <Button fx:id="cancelButton" text="Anuluj" cancelButton="true" onAction="#onCancelButton" />
+        <Button fx:id="confirmButton" text="Dodaj" defaultButton="true" onAction="#onConfirmButton" />
+    </HBox>
+</VBox>

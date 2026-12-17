@@ -3,8 +3,8 @@ package agh.po.symulator;
 public class Clutch extends Component {
     boolean engaged;
 
-    public Clutch(String maker, String model) {
-        super(maker, model);
+    public Clutch(String maker, String model, int weight, double price) {
+        super(maker, model, weight, price);
     }
 
     public void engage(){

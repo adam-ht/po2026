@@ -12,8 +12,8 @@ public class GearboxTest {
     @Before
     public void setUp() {
         double[] gearRatios = {0.39, 0.68};
-        Clutch clutch = new Clutch("", "");
-        gearbox = new Gearbox("ZF", "8HP", clutch, gearRatios);
+        Clutch clutch = new Clutch("", "", 0, 0);
+        gearbox = new Gearbox("ZF", "8HP", 0, 0, clutch, gearRatios);
     }
 
     @Test
@@ -69,7 +69,7 @@ public class GearboxTest {
 
     @Test
     public void constructorEmptyTable() {
-        Clutch clutch = new Clutch("", "");
-        assertThrows(IllegalArgumentException.class, () -> new Gearbox("", "", clutch,  new double[0]));
+        Clutch clutch = new Clutch("", "", 0, 0);
+        assertThrows(IllegalArgumentException.class, () -> new Gearbox("", "", 0, 0, clutch,  new double[0]));
     }
 }

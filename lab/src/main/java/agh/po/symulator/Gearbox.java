@@ -6,8 +6,8 @@ public class Gearbox extends Component {
     Clutch clutch;
     double[] gearRatios;
 
-    public Gearbox(String maker, String model, Clutch clutch, double[] gearRatios) {
-        super(maker, model);
+    public Gearbox(String maker, String model, int weight, double price, Clutch clutch, double[] gearRatios) {
+        super(maker, model, weight, price);
         if(gearRatios.length < 1) {
             throw new IllegalArgumentException("Number of gears cannot be less than 1");
         }

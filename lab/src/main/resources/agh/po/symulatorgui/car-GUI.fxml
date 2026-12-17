@@ -162,7 +162,7 @@
    <center>
       <Pane fx:id="mapPane" styleClass="map">
          <children>
-            <ImageView fx:id="carImage" fitWidth="48.0" layoutX="40.0" layoutY="40.0" pickOnBounds="true" preserveRatio="true">
+            <ImageView fx:id="carImage" fitWidth="48.0" pickOnBounds="true" preserveRatio="true">
                <image>
                   <Image url="@../../../images/car.png" />
                </image>
@@ -240,6 +240,8 @@
                         <Button fx:id="gearUpButton" mnemonicParsing="false" onAction="#onGearUpButton" text="Bieg ↑" GridPane.columnIndex="2" GridPane.rowIndex="0" />
                         <Button fx:id="gearDownButton" mnemonicParsing="false" onAction="#onGearDownButton" text="Bieg ↓" GridPane.columnIndex="2" GridPane.rowIndex="1" />
                         <ToggleButton fx:id="clutchButton" mnemonicParsing="false" onAction="#onClutchButton" text="Sprzęgło" GridPane.columnIndex="3" GridPane.rowIndex="0" />
+                        <Button fx:id="goToButton" mnemonicParsing="false" onAction="#onGoTo" text="Jedź do" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+
                      </children>
                      <columnConstraints>
                         <ColumnConstraints />

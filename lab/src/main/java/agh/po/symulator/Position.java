@@ -1,8 +1,12 @@
 package agh.po.symulator;
 
+import javafx.geometry.Pos;
+
 public class Position {
     double x;
     double y;
+    private static final double EPS = 1e-6;
+
 
     public String getPos() {
         return "(" + x + ", " + y + ")";
@@ -52,5 +56,9 @@ public class Position {
 
     public double getY(){
         return y;
+    }
+
+    public boolean matches(Position other) {
+        return distanceTo(other) < EPS;
     }
 }

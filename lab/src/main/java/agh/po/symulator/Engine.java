@@ -6,8 +6,8 @@ public class Engine extends Component {
     public final int idleRPM = 800;
     boolean isOn;
 
-    public Engine(String maker, String model, int maxRPM){
-        super(maker, model);
+    public Engine(String maker, String model, int weight, double price, int maxRPM){
+        super(maker, model, weight, price);
         this.maxRPM = maxRPM;
     }
 
