@@ -16,7 +16,6 @@ public class Chamber {
     private final List<Ship> occupants = new ArrayList<>(); // Lista statków znajdujących się w komorze
 
     public Chamber(double lowerLevel, double upperLevel, double levelRatePerTick, int capacity, int width) {
-        this.width = width;
         if (levelRatePerTick <= 0) {
             throw new IllegalArgumentException("Level rate per tick must be positive");
         }
@@ -29,6 +28,7 @@ public class Chamber {
         if (width < 1) {
             throw new IllegalArgumentException("Width must be positive and more than 0");
         }
+        this.width = width;
         this.capacity = capacity;
         this.lowerLevel = lowerLevel;
         this.waterLevel = lowerLevel;
@@ -110,4 +110,6 @@ public class Chamber {
         }
         return descriptions;
     }
+
+    public int getWidth(){ return width; }
 }

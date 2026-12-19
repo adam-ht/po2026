@@ -192,4 +192,14 @@ public class ChamberTest {
         assertThrows(IllegalArgumentException.class, () -> new Chamber(0, 5, 1, 5, 0));
         assertThrows(IllegalArgumentException.class, () -> new Chamber(0, 5, 1, 5, -1));
     }
+
+    @Test
+    void widthIsSaved() {
+        assertEquals(15, chamber.getWidth());
+    }
+
+    @Test
+    void capacityIsSaved(){
+        assertEquals(5, chamber.getCapacity());
+    }
 }

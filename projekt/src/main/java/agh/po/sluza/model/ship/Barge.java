@@ -7,8 +7,8 @@ class Barge extends AbstractShip {
     }
 
     @Override public ShipType getType() { return ShipType.BARGE; }
-    @Override public int getLength() { return 1; }
+    @Override public int getLength() { return 4; }
     @Override public int getWidth() { return 4; }
-    @Override public int getBoardingTicks() { return 1; }
-    @Override public int getBasePriority() { return 3; }
+    @Override public int getBoardingTicks() { return 4; }
+    @Override public int getBasePriority() { return 1; }
 }

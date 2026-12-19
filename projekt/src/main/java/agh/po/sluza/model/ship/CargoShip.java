@@ -7,8 +7,8 @@ class CargoShip extends AbstractShip {
     }
 
     @Override public ShipType getType() { return ShipType.CARGO_SHIP; }
-    @Override public int getLength() { return 1; }
+    @Override public int getLength() { return 3; }
     @Override public int getWidth() { return 3; }
-    @Override public int getBoardingTicks() { return 1; }
-    @Override public int getBasePriority() { return 3; }
+    @Override public int getBoardingTicks() { return 3; }
+    @Override public int getBasePriority() { return 2; }
 }
