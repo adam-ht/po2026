@@ -51,6 +51,12 @@ public class ShipQueueTest {
     }
 
     @Test
+    void enqueueThrowsOnNullShip() {
+        assertThrows(NullPointerException.class, () -> queue.enqueue(null));
+        assertEquals(0, queue.getSize());
+    }
+
+    @Test
     void constructorThrowsOnNullDirectionAndAgingStep() {
         assertThrows(NullPointerException.class, ()-> new ShipQueue(null, 1));
         assertThrows(IllegalArgumentException.class, ()-> new ShipQueue(Direction.DOWN, 0));
@@ -119,6 +125,14 @@ public class ShipQueueTest {
         queue.enqueue(newBoat);
 
         assertSame(newBoat, queue.pollBestFitting(ANY_SIZE, 3, 30).get());
+    }
+
+    @Test
+    void shipWithExactlyMaxWidthFits() {
+        Ship cargo = ship(ShipType.CARGO_SHIP, 0);   // szerokość 3
+        queue.enqueue(cargo);
+
+        assertSame(cargo, queue.pollBestFitting(ANY_SIZE, 3, 0).get());
     }
 
     @Test

@@ -1,5 +1,6 @@
 package agh.po.sluza.model.lock;
 
+import agh.po.sluza.model.ship.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -9,10 +10,17 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class ChamberTest {
     private Chamber chamber;
+    private ShipFactory factory;
+
+    private Ship ship(ShipType type, int arrivalTick) {
+        return factory.create(type, Direction.UP, arrivalTick);
+    }
+
 
     @BeforeEach
     void setUp() {
         chamber = new Chamber(0, 4, 1, 5, 15);
+        factory = new ShipFactory();
     }
 
     @Test
@@ -65,8 +73,8 @@ public class ChamberTest {
 
     @Test
     void getLevelAtReturnsLevelOfGivenSide() {
-        assertEquals(0, chamber.getLevelAt(GateSide.LOWER));
-        assertEquals(4, chamber.getLevelAt(GateSide.UPPER));
+        assertEquals(0.0, chamber.getLevelAt(GateSide.LOWER), 1e-9);
+        assertEquals(4.0, chamber.getLevelAt(GateSide.UPPER), 1e-9);
     }
 
     @Test
@@ -91,8 +99,8 @@ public class ChamberTest {
 
     @Test
     void addingShipsIncreasesUsedCapacity() {
-        chamber.add(new FakeShip(2, 5, "Fake ship A"));
-        chamber.add(new FakeShip(2, 5, "Fake ship B"));
+        Ship barge = ship(ShipType.BARGE, 0);
+        chamber.add(barge);
         assertFalse(chamber.isEmpty());
         assertEquals(4, chamber.getUsedCapacity());
         assertEquals(1, chamber.getRemainingCapacity());
@@ -100,49 +108,58 @@ public class ChamberTest {
 
     @Test
     void shipFillingRemainingSpaceExactlyIsAccepted() {
-        chamber.add(new FakeShip(2, 5, "Fake ship A"));
-        chamber.add(new FakeShip(2, 5, "Fake ship B"));
-        chamber.add(new FakeShip(1, 5, "Fake ship C"));
+        Ship barge = ship(ShipType.BARGE, 0);
+        Ship passenger = ship(ShipType.PASSENGER_BOAT, 0);
+        chamber.add(barge);
+        chamber.add(passenger);
         assertEquals(5, chamber.getUsedCapacity());
         assertEquals(0, chamber.getRemainingCapacity());
     }
 
     @Test
     void addShipThrowsExceptionIfShipIsTooLong() {
-        assertThrows(IllegalStateException.class, () -> chamber.add(new FakeShip(6, 5, "Fake ship")));
-        assertEquals(5, chamber.getRemainingCapacity());
-        assertEquals(0, chamber.getUsedCapacity());
+        Chamber shortChamber = new Chamber(1,5,1, 2, 10);
+        Ship barge = ship(ShipType.BARGE, 0);
+        assertThrows(IllegalStateException.class, () -> shortChamber.add(barge));
+        assertEquals(2, shortChamber.getRemainingCapacity());
+        assertEquals(0, shortChamber.getUsedCapacity());
     }
 
     @Test
     void addShipThrowsExceptionWhenNotEnoughSpace() {
-        chamber.add(new FakeShip(2, 5, "Fake ship A"));
-        chamber.add(new FakeShip(2, 5, "Fake ship B"));
-        assertThrows(IllegalStateException.class, () -> chamber.add(new FakeShip(2, 5, "Fake ship D")));
-        assertEquals(4, chamber.getUsedCapacity());
+        Ship barge = ship(ShipType.BARGE, 0);
+        Ship passenger = ship(ShipType.PASSENGER_BOAT, 0);
+        Ship cargo = ship(ShipType.CARGO_SHIP, 0);
+        chamber.add(barge);
+        chamber.add(passenger);
+        assertThrows(IllegalStateException.class, () -> chamber.add(cargo));
+        assertEquals(5, chamber.getUsedCapacity());
     }
 
     @Test
     void removeNextReturnsInBoardingOrder() {
-        FakeShip shipA = new FakeShip(2, 5, "Fake ship A");
-        FakeShip shipB = new FakeShip(2, 5, "Fake ship B");
-        FakeShip shipC = new FakeShip(1, 5, "Fake ship C");
-        chamber.add(shipA);
-        chamber.add(shipB);
-        chamber.add(shipC);
-        assertSame(shipA, chamber.removeNext());
-        assertSame(shipB, chamber.removeNext());
-        assertSame(shipC, chamber.removeNext());
-        assertTrue(chamber.isEmpty());
+        Chamber longerChamber = new Chamber(1, 5, 1, 10, 10);
+        Ship barge = ship(ShipType.BARGE, 0);
+        Ship passenger = ship(ShipType.PASSENGER_BOAT, 0);
+        Ship cargo = ship(ShipType.CARGO_SHIP, 0);
+        longerChamber.add(barge);
+        longerChamber.add(passenger);
+        longerChamber.add(cargo);
+        assertSame(barge, longerChamber.removeNext());
+        assertSame(passenger, longerChamber.removeNext());
+        assertSame(cargo, longerChamber.removeNext());
+        assertTrue(longerChamber.isEmpty());
     }
 
     @Test
     void removeNextFreesSpace() {
-        chamber.add(new FakeShip(2, 5, "Fake ship A"));
-        chamber.add(new FakeShip(2, 5, "Fake ship B"));
+        Ship barge = ship(ShipType.BARGE, 0);
+        Ship passenger = ship(ShipType.PASSENGER_BOAT, 0);
+        chamber.add(barge);
+        chamber.add(passenger);
         chamber.removeNext();
-        assertEquals(3, chamber.getRemainingCapacity());
-        assertEquals(2, chamber.getUsedCapacity());
+        assertEquals(4, chamber.getRemainingCapacity());
+        assertEquals(1, chamber.getUsedCapacity());
     }
 
     @Test
@@ -152,19 +169,21 @@ public class ChamberTest {
 
     @Test
     void getOccupantDescriptionsReturnsListInAddOrder() {
-        chamber.add(new FakeShip(2, 5, "Fake ship A"));
-        chamber.add(new FakeShip(2, 5, "Fake ship B"));
-        chamber.add(new FakeShip(1, 5, "Fake ship C"));
-        assertEquals(List.of("Fake ship A", "Fake ship B", "Fake ship C"), chamber.getOccupantDescriptions());
+        Ship barge = ship(ShipType.BARGE, 0);
+        Ship passenger = ship(ShipType.PASSENGER_BOAT, 0);
+        chamber.add(barge);
+        chamber.add(passenger);
+        assertEquals(List.of(barge.getDescription(), passenger.getDescription()), chamber.getOccupantDescriptions());
     }
 
     @Test
     void modifyingReturnDoesntInterfereWithChamber() {
-        chamber.add(new FakeShip(2, 5, "Fake ship A"));
-        chamber.add(new FakeShip(2, 5, "Fake ship B"));
-        chamber.add(new FakeShip(1, 5, "Fake ship C"));
+        Ship barge = ship(ShipType.BARGE, 0);
+        Ship passenger = ship(ShipType.PASSENGER_BOAT, 0);
+        chamber.add(barge);
+        chamber.add(passenger);
         chamber.getOccupantDescriptions().clear();
-        assertEquals(List.of("Fake ship A", "Fake ship B", "Fake ship C"), chamber.getOccupantDescriptions());
+        assertEquals(List.of(barge.getDescription(), passenger.getDescription()), chamber.getOccupantDescriptions());
         assertFalse(chamber.isEmpty());
     }
 
@@ -176,15 +195,19 @@ public class ChamberTest {
 
     @Test
     void addThrowsExceptionIfShipTooWide() {
-        assertThrows(IllegalStateException.class, () -> chamber.add(new FakeShip(2, 20, "Fake ship A")));
-        assertTrue(chamber.isEmpty());
+        Chamber narrowerChamber = new Chamber(1, 5, 1, 10, 2);
+        Ship barge = ship(ShipType.BARGE, 0);
+        assertThrows(IllegalStateException.class, () -> narrowerChamber.add(barge));
+        assertTrue(narrowerChamber.isEmpty());
     }
 
     @Test
     void addAcceptsShipWithMaxChamberWidth() {
-        chamber.add(new FakeShip(2, 15, "Fake ship A"));
-        assertFalse(chamber.isEmpty());
-        assertEquals(List.of("Fake ship A"), chamber.getOccupantDescriptions());
+        Chamber exactWidthChamber = new Chamber(1, 5, 1, 10, 4);
+        Ship barge = ship(ShipType.BARGE, 0);
+        exactWidthChamber.add(barge);
+        assertFalse(exactWidthChamber.isEmpty());
+        assertEquals(List.of(barge.getDescription()), exactWidthChamber.getOccupantDescriptions());
     }
 
     @Test
