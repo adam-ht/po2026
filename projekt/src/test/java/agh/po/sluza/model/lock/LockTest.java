@@ -64,7 +64,7 @@ public class LockTest {
     }
 
     @Test
-    void contructorThrowsOnAgingStepLessThanZero() {
+    void constructorThrowsOnAgingStepLessThanZero() {
         assertThrows(IllegalArgumentException.class, () -> new Lock(lowerGate, upperGate, chamber, 0));
 
     }
@@ -330,16 +330,6 @@ public class LockTest {
     }
 
     @Test
-    void shipIsMarkedBoarded() {
-        ShipFactory factory = new ShipFactory();
-        Ship cargo = factory.create(ShipType.CARGO_SHIP, Direction.UP, 0);
-        lock.registerArrival(cargo);
-        lock.startCycle(Direction.UP);
-        advanceUntil(LockPhase.CLOSING_ENTRY_GATE);
-        assertEquals(0, cargo.getArrivalTick());
-    }
-
-    @Test
     void gateClosesAfterAllShipsBoard() {
         ShipFactory factory = new ShipFactory();
         Ship cargo = factory.create(ShipType.CARGO_SHIP, Direction.UP, 0);
@@ -395,5 +385,16 @@ public class LockTest {
         advanceUntil(LockPhase.UNBOARDING);
         lock.advance(); // Closing gate
         assertEquals(LockPhase.CLOSING_EXIT_GATE, lock.getPhase());
+    }
+
+    @Test
+    void getCurrentDirectionGivesNullOnNewLock() {
+        assertNull(lock.getCurrentDirection());
+    }
+
+    @Test
+    void getCurrentDirectionGivesUPAfterStartingCycle() {
+        lock.startCycle(Direction.UP);
+        assertEquals(Direction.UP, lock.getCurrentDirection());
     }
 }

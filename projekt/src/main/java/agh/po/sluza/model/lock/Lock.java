@@ -2,7 +2,6 @@ package agh.po.sluza.model.lock;
 
 import agh.po.sluza.model.ship.Direction;
 import agh.po.sluza.model.ship.Ship;
-import agh.po.sluza.model.ship.ShipFactory;
 import agh.po.sluza.model.ship.ShipQueue;
 
 import java.util.Objects;
@@ -131,14 +130,6 @@ public class Lock {
 
     }
 
-    private void advanceClosingExitGate() {
-        if(exitGate().isClosed()){
-            phase = LockPhase.WAITING;
-        } else {
-            exitGate().advance();
-        }
-    }
-
     public void registerArrival(Ship ship) {
         Objects.requireNonNull(ship, "Ship cannot be null");
         if(ship.getWidth() > chamber.getWidth()){
@@ -168,5 +159,9 @@ public class Lock {
             case CLOSING_EXIT_GATE  -> advanceClosing(exitGate(), LockPhase.WAITING);
         }
         tick++;
+    }
+
+    public Direction getCurrentDirection() {
+        return currentDirection;
     }
 }
