@@ -19,7 +19,7 @@ public class LockTest {
             }
             lock.advance();
         }
-        fail("Lock did not reach phase " + target);
+        fail("Lock did not reach phase " + target + ", last phase "+ lock.getPhase() + ", tick" + lock.getTick());
     }
 
     private int runFullCycleCheckingSafety(Direction direction) {
@@ -253,7 +253,7 @@ public class LockTest {
     }
 
     @Test
-    void registerArrivalAcceptsOnShipEqactlyWideAsChamber() {
+    void registerArrivalAcceptsOnShipExactlyWideAsChamber() {
         ShipFactory factory = new ShipFactory();
         Ship cargo = factory.create(ShipType.CARGO_SHIP, Direction.DOWN, 4);
         Gate lowerGate1 = new Gate(GateSide.LOWER, 2);
@@ -264,4 +264,96 @@ public class LockTest {
         assertEquals(1, narrowLock.getQueueSize(Direction.DOWN));
     }
 
+    @Test
+    void getTickIsIncrementing() {
+        assertEquals(0, lock.getTick());
+        lock.advance();
+        assertEquals(LockPhase.WAITING, lock.getPhase());
+        assertEquals(1, lock.getTick());
+    }
+
+    @Test
+    void passengerBoatBoardsInOneTick() {
+        ShipFactory factory = new ShipFactory();
+        Ship passenger = factory.create(ShipType.PASSENGER_BOAT, Direction.UP, 0);
+        lock.registerArrival(passenger);
+        lock.startCycle(Direction.UP);
+        advanceUntil(LockPhase.BOARDING);
+        lock.advance();
+        assertFalse(chamber.isEmpty());
+        assertEquals(0, lock.getQueueSize(Direction.UP));
+    }
+
+    @Test
+    void cargoShipBoardsInThreeTicks() {
+        ShipFactory factory = new ShipFactory();
+        Ship cargo = factory.create(ShipType.CARGO_SHIP, Direction.UP, 0);
+        lock.registerArrival(cargo);
+        lock.startCycle(Direction.UP);
+        advanceUntil(LockPhase.BOARDING);
+        lock.advance();
+        lock.advance();
+        assertTrue(chamber.isEmpty());
+        lock.advance();
+        assertFalse(chamber.isEmpty());
+        assertEquals(0, lock.getQueueSize(Direction.UP));
+    }
+
+    @Test
+    void shipFromOtherDirectionIsNotBoarding() {
+        ShipFactory factory = new ShipFactory();
+        Ship cargo = factory.create(ShipType.CARGO_SHIP, Direction.DOWN, 0);
+        lock.registerArrival(cargo);
+        lock.startCycle(Direction.UP);
+        advanceUntil(LockPhase.BOARDING);
+        lock.advance();
+        lock.advance();
+        assertTrue(chamber.isEmpty());
+        lock.advance();
+        assertTrue(chamber.isEmpty());
+        assertEquals(1, lock.getQueueSize(Direction.DOWN));
+    }
+
+    @Test
+    void shipsAreCorrectlyBoarded() {
+        ShipFactory factory = new ShipFactory();
+        Ship cargo = factory.create(ShipType.CARGO_SHIP, Direction.UP, 0);
+        Ship barge = factory.create(ShipType.BARGE, Direction.UP, 0);
+        Ship barge2 = factory.create(ShipType.BARGE, Direction.UP, 0);
+        lock.registerArrival(cargo);
+        lock.registerArrival(barge);
+        lock.registerArrival(barge2);
+        lock.startCycle(Direction.UP);
+        advanceUntil(LockPhase.CLOSING_ENTRY_GATE);
+        assertEquals(1, lock.getQueueSize(Direction.UP));
+        assertEquals(7, chamber.getUsedCapacity());
+    }
+
+    @Test
+    void shipIsMarkedBoarded() {
+        ShipFactory factory = new ShipFactory();
+        Ship cargo = factory.create(ShipType.CARGO_SHIP, Direction.UP, 0);
+        lock.registerArrival(cargo);
+        lock.startCycle(Direction.UP);
+        advanceUntil(LockPhase.CLOSING_ENTRY_GATE);
+        assertEquals(0, cargo.getArrivalTick());
+    }
+
+    @Test
+    void gateClosesAfterAllShipsBoard() {
+        ShipFactory factory = new ShipFactory();
+        Ship cargo = factory.create(ShipType.CARGO_SHIP, Direction.UP, 0);
+        Ship cargo2 = factory.create(ShipType.CARGO_SHIP, Direction.UP, 0);
+        lock.registerArrival(cargo);
+        lock.registerArrival(cargo2);
+        lock.startCycle(Direction.UP);
+        advanceUntil(LockPhase.BOARDING);
+        for(int i=0; i < 6; i++){
+            lock.advance();
+        }
+        assertEquals(LockPhase.BOARDING, lock.getPhase());
+        assertEquals(6, chamber.getUsedCapacity());
+        lock.advance();
+        assertEquals(LockPhase.CLOSING_ENTRY_GATE, lock.getPhase());
+    }
 }

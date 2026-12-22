@@ -6,6 +6,7 @@ import agh.po.sluza.model.ship.ShipFactory;
 import agh.po.sluza.model.ship.ShipQueue;
 
 import java.util.Objects;
+import java.util.Optional;
 
 public class Lock {
     private final Gate upperGate;
@@ -15,6 +16,9 @@ public class Lock {
     private Direction currentDirection;
     private final ShipQueue upQueue;
     private final ShipQueue downQueue;
+    private int tick = 0;
+    private Ship boardingShip;
+    private int boardingTicksLeft;
 
     public Lock(Gate lower, Gate upper, Chamber chamber, int agingStep) {
         if(lower.getSide() != GateSide.LOWER || upper.getSide() != GateSide.UPPER){
@@ -94,9 +98,27 @@ public class Lock {
         return false;
     }
 
+    private void continueBoarding() {
+        boardingTicksLeft--;
+        if(boardingTicksLeft == 0) {
+            chamber.add(boardingShip);
+            boardingShip.markBoarded(tick);
+            boardingShip = null;
+        }
+    }
+
     private void advanceBoarding(){
-        entryGate().startClosing();
-        phase = LockPhase.CLOSING_ENTRY_GATE;
+        if(boardingShip == null) {
+            Optional<Ship> next = queueFor(currentDirection).pollBestFitting(chamber.getRemainingCapacity(), chamber.getWidth(), tick);
+            if(next.isEmpty()) {
+                entryGate().startClosing();
+                phase = LockPhase.CLOSING_ENTRY_GATE;
+                return;
+            }
+            boardingShip = next.get();
+            boardingTicksLeft = boardingShip.getBoardingTicks();
+        }
+        continueBoarding();
     }
 
     private void advanceUnboarding(){
@@ -124,6 +146,10 @@ public class Lock {
         return queueFor(direction).getSize();
     }
 
+    public int getTick() {
+        return tick;
+    }
+
     public void advance() {
         switch (phase){
             case WAITING -> {}
@@ -136,5 +162,6 @@ public class Lock {
             case UNBOARDING -> advanceUnboarding();
             case CLOSING_EXIT_GATE  -> advanceClosing(exitGate(), LockPhase.WAITING);
         }
+        tick++;
     }
 }
