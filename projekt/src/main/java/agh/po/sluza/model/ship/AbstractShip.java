@@ -27,7 +27,12 @@ public abstract class AbstractShip implements Ship {
     @Override public int getArrivalTick() {
         return arrivalTick;
     }
-    @Override public int getExitedTick() { return exitedTick; }
+    @Override public int getExitedTick() {
+        if (exitedTick == null) {
+            throw new IllegalStateException("Ship did not exit");
+        }
+        return exitedTick;
+    }
     @Override public int getEffectivePriority(int currentTick, int agingStep) {
         if(agingStep <= 0 ){
             throw new IllegalArgumentException("Aging step cannot be negative or zero");

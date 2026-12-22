@@ -4,6 +4,7 @@ import agh.po.sluza.model.ship.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class LockTest {
@@ -395,6 +396,72 @@ public class LockTest {
     @Test
     void getCurrentDirectionGivesUPAfterStartingCycle() {
         lock.startCycle(Direction.UP);
+        assertEquals(Direction.UP, lock.getCurrentDirection());
+    }
+
+    @Test
+    void getWaterLevelReturnsCurrentChamberLevel() {
+        assertEquals(0.0, lock.getWaterLevel(), 1e-9);
+
+        lock.startCycle(Direction.DOWN);
+        lock.advance();
+        lock.advance();
+        lock.advance();
+
+        assertEquals(1.5, lock.getWaterLevel(), 1e-9);
+    }
+
+    @Test
+    void gateStateGettersReflectGates() {
+        assertEquals(GateState.CLOSED, lock.getLowerGateState());
+        assertEquals(GateState.CLOSED, lock.getUpperGateState());
+
+        lock.startCycle(Direction.UP);
+        lock.advance();
+
+        assertEquals(GateState.OPENING, lock.getLowerGateState());
+        assertEquals(GateState.CLOSED, lock.getUpperGateState());
+    }
+
+    @Test
+    void queueDescriptionsListWaitingShips() {
+        Ship boat = new ShipFactory().create(ShipType.PASSENGER_BOAT, Direction.UP, 0);
+        lock.registerArrival(boat);
+
+        assertEquals(List.of(boat.getDescription()), lock.getQueueDescriptions(Direction.UP));
+        assertTrue(lock.getQueueDescriptions(Direction.DOWN).isEmpty());
+    }
+
+    @Test
+    void queueDescriptionsAreACopy() {
+        lock.registerArrival(new ShipFactory().create(ShipType.PASSENGER_BOAT, Direction.UP, 0));
+
+        lock.getQueueDescriptions(Direction.UP).clear();
+
+        assertEquals(1, lock.getQueueSize(Direction.UP));
+    }
+
+    @Test
+    void chamberDescriptionsShowBoardedShip() {
+        Ship boat = new ShipFactory().create(ShipType.PASSENGER_BOAT, Direction.UP, 0);
+        lock.registerArrival(boat);
+        assertTrue(lock.getChamberDescriptions().isEmpty());
+
+        lock.startCycle(Direction.UP);
+        advanceUntil(LockPhase.BOARDING);
+        lock.advance();
+
+        assertEquals(List.of(boat.getDescription()), lock.getChamberDescriptions());
+    }
+
+    @Test
+    void currentDirectionIsRememberedAfterCycle() {
+        assertNull(lock.getCurrentDirection());
+
+        lock.startCycle(Direction.UP);
+        assertEquals(Direction.UP, lock.getCurrentDirection());
+
+        advanceUntil(LockPhase.WAITING);
         assertEquals(Direction.UP, lock.getCurrentDirection());
     }
 }

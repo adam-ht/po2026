@@ -10,8 +10,6 @@ public class ShipTest {
         return new PassengerBoat(1, Direction.UP, arrivalTick);
     }
 
-    // --- priorytet ze starzeniem ---
-
     @Test
     void effectivePriorityEqualsBasePriorityOnArrival() {
         PassengerBoat boat = boatArrivingAt(10);
@@ -44,8 +42,6 @@ public class ShipTest {
         assertThrows(IllegalArgumentException.class, () -> boat.getEffectivePriority(9, 5));
     }
 
-    // --- wsiadanie i czas oczekiwania ---
-
     @Test
     void waitingTimeIsDifferenceBetweenBoardingAndArrival() {
         PassengerBoat boat = boatArrivingAt(4);
@@ -77,8 +73,6 @@ public class ShipTest {
         assertThrows(IllegalArgumentException.class, () -> boat.markBoarded(4));
     }
 
-    // --- wyjście z komory ---
-
     @Test
     void shipCannotExitWithoutBoarding() {
         PassengerBoat boat = boatArrivingAt(0);
@@ -103,8 +97,6 @@ public class ShipTest {
         assertThrows(IllegalStateException.class, () -> boat.markExited(10));
     }
 
-    // --- opis i konstruktor ---
-
     @Test
     void descriptionContainsIdTypeAndDirection() {
         CargoShip ship = new CargoShip(3, Direction.DOWN, 0);
@@ -120,5 +112,23 @@ public class ShipTest {
     @Test
     void constructorRejectsNullDirection() {
         assertThrows(NullPointerException.class, () -> new PassengerBoat(1, null, 0));
+    }
+
+    @Test
+    void getExitedTickThrowsBeforeExit() {
+        PassengerBoat boat = boatArrivingAt(0);
+        assertThrows(IllegalStateException.class, boat::getExitedTick);
+
+        boat.markBoarded(2);
+        assertThrows(IllegalStateException.class, boat::getExitedTick);   // wsiadł, ale nie wypłynął
+    }
+
+    @Test
+    void getExitedTickReturnsTickOfExit() {
+        PassengerBoat boat = boatArrivingAt(0);
+        boat.markBoarded(2);
+        boat.markExited(5);
+
+        assertEquals(5, boat.getExitedTick());
     }
 }

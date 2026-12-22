@@ -4,6 +4,7 @@ import agh.po.sluza.model.ship.Direction;
 import agh.po.sluza.model.ship.Ship;
 import agh.po.sluza.model.ship.ShipQueue;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -20,12 +21,12 @@ public class Lock {
     private int boardingTicksLeft;
 
     public Lock(Gate lower, Gate upper, Chamber chamber, int agingStep) {
-        if(lower.getSide() != GateSide.LOWER || upper.getSide() != GateSide.UPPER){
-            throw new IllegalArgumentException("Gates are in the wrong order");
-        }
         this.lowerGate = Objects.requireNonNull(lower);
         this.upperGate = Objects.requireNonNull(upper);
         this.chamber = Objects.requireNonNull(chamber);
+        if(lower.getSide() != GateSide.LOWER || upper.getSide() != GateSide.UPPER){
+            throw new IllegalArgumentException("Gates are in the wrong order");
+        }
         this.upQueue = new ShipQueue(Direction.UP, agingStep);
         this.downQueue = new ShipQueue(Direction.DOWN, agingStep);
     }
@@ -133,7 +134,7 @@ public class Lock {
     public void registerArrival(Ship ship) {
         Objects.requireNonNull(ship, "Ship cannot be null");
         if(ship.getWidth() > chamber.getWidth()){
-            throw new IllegalArgumentException("Ship is to wide for chamber");
+            throw new IllegalArgumentException("Ship is too wide for chamber");
         }
         queueFor(ship.getDirection()).enqueue(ship);
     }
@@ -163,5 +164,28 @@ public class Lock {
 
     public Direction getCurrentDirection() {
         return currentDirection;
+    }
+
+    public double getWaterLevel() {
+        return chamber.getWaterLevel();
+    }
+
+    public GateState getLowerGateState() {
+        return lowerGate.getState();
+    }
+
+    public GateState getUpperGateState() {
+        return upperGate.getState();
+    }
+
+    public List<String> getQueueDescriptions(Direction direction) {
+        return switch (direction){
+            case UP -> upQueue.getDescriptions();
+            case DOWN -> downQueue.getDescriptions();
+        };
+    }
+
+    public List<String> getChamberDescriptions() {
+        return chamber.getOccupantDescriptions();
     }
 }
