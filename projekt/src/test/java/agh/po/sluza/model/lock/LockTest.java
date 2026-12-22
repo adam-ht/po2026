@@ -1,6 +1,6 @@
 package agh.po.sluza.model.lock;
 
-import agh.po.sluza.model.ship.Direction;
+import agh.po.sluza.model.ship.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -22,17 +22,18 @@ public class LockTest {
         fail("Lock did not reach phase " + target);
     }
 
-    private void runFullCycleCheckingSafety(Direction direction) {
+    private int runFullCycleCheckingSafety(Direction direction) {
         lock.startCycle(direction);
         for (int tick = 0; tick < 200; tick++) {
             double levelBefore = chamber.getWaterLevel();
             lock.advance();
             assertSafe(levelBefore);
             if (lock.getPhase() == LockPhase.WAITING) {
-                return;
+                return tick + 1;
             }
         }
         fail("Cycle did not finish");
+        return -1;
     }
 
     private void assertSafe(double levelBefore) {
@@ -52,19 +53,41 @@ public class LockTest {
         lowerGate = new Gate(GateSide.LOWER, 2);
         upperGate = new Gate(GateSide.UPPER, 2);
         chamber = new Chamber(0.0, 4.0, 0.5, 8, 5);
-        lock = new Lock(lowerGate, upperGate, chamber);
+        lock = new Lock(lowerGate, upperGate, chamber, 1);
     }
 
     @Test
     void constructorRejectsNullArguments() {
-        assertThrows(NullPointerException.class, () -> new Lock(null, upperGate, chamber));
-        assertThrows(NullPointerException.class, () -> new Lock(lowerGate, null, chamber));
-        assertThrows(NullPointerException.class, () -> new Lock(lowerGate, upperGate, null));
+        assertThrows(NullPointerException.class, () -> new Lock(null, upperGate, chamber, 1));
+        assertThrows(NullPointerException.class, () -> new Lock(lowerGate, null, chamber, 1));
+        assertThrows(NullPointerException.class, () -> new Lock(lowerGate, upperGate, null, 1));
+    }
+
+    @Test
+    void contructorThrowsOnAgingStepLessThanZero() {
+        assertThrows(IllegalArgumentException.class, () -> new Lock(lowerGate, upperGate, chamber, 0));
+
+    }
+
+    @Test
+    void fullCycleUpTakes24Ticks() {
+        assertEquals(24, runFullCycleCheckingSafety(Direction.UP));
+    }
+
+    @Test
+    void fullCycleDownFromEmptyChamberTakes32Ticks() {
+        assertEquals(32, runFullCycleCheckingSafety(Direction.DOWN));
+    }
+
+    @Test
+    void fullCycleDownRightAfterUpTakes24Ticks() {
+        runFullCycleCheckingSafety(Direction.UP);
+        assertEquals(24, runFullCycleCheckingSafety(Direction.DOWN));
     }
 
     @Test
     void constructorThrowsExceptionOnWrongSides(){
-        assertThrows(IllegalArgumentException.class, () -> new Lock(upperGate, lowerGate, chamber));
+        assertThrows(IllegalArgumentException.class, () -> new Lock(upperGate, lowerGate, chamber, 1));
     }
 
     @Test
@@ -196,6 +219,49 @@ public class LockTest {
         runFullCycleCheckingSafety(Direction.UP);
 
         assertEquals(4.0, chamber.getWaterLevel(), 1e-9);
+    }
+
+    @Test
+    void registerArrivalPutsShipInQueueOfItsDirection() {
+        ShipFactory factory = new ShipFactory();
+        Ship passenger = factory.create(ShipType.PASSENGER_BOAT, Direction.UP, 0);
+        Ship barge = factory.create(ShipType.BARGE, Direction.DOWN, 0);
+        Ship cargo = factory.create(ShipType.CARGO_SHIP, Direction.DOWN, 1);
+        lock.registerArrival(barge);
+        lock.registerArrival(passenger);
+        lock.registerArrival(cargo);
+
+        assertEquals(1, lock.getQueueSize(Direction.UP));
+        assertEquals(2, lock.getQueueSize(Direction.DOWN));
+    }
+
+    @Test
+    void registerArrivalThrowsOnNullShip() {
+        assertThrows(NullPointerException.class, ()-> lock.registerArrival(null));
+    }
+
+    @Test
+    void registerArrivalThrowsOnShipWiderThanChamber() {
+        ShipFactory factory = new ShipFactory();
+        Ship barge = factory.create(ShipType.BARGE, Direction.DOWN, 4);
+        Gate lowerGate1 = new Gate(GateSide.LOWER, 2);
+        Gate upperGate1 = new Gate(GateSide.UPPER, 2);
+        Chamber narrowChamber = new Chamber(0.0, 4.0, 0.5, 8, 2);
+        Lock narrowLock = new Lock(lowerGate1, upperGate1, narrowChamber, 1);
+        assertThrows(IllegalArgumentException.class, ()-> narrowLock.registerArrival(barge));
+        assertEquals(0, narrowLock.getQueueSize(Direction.DOWN));
+    }
+
+    @Test
+    void registerArrivalAcceptsOnShipEqactlyWideAsChamber() {
+        ShipFactory factory = new ShipFactory();
+        Ship cargo = factory.create(ShipType.CARGO_SHIP, Direction.DOWN, 4);
+        Gate lowerGate1 = new Gate(GateSide.LOWER, 2);
+        Gate upperGate1 = new Gate(GateSide.UPPER, 2);
+        Chamber narrowChamber = new Chamber(0.0, 4.0, 0.5, 8, 3);
+        Lock narrowLock = new Lock(lowerGate1, upperGate1, narrowChamber, 1);
+        narrowLock.registerArrival(cargo);
+        assertEquals(1, narrowLock.getQueueSize(Direction.DOWN));
     }
 
 }

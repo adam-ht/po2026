@@ -1,6 +1,9 @@
 package agh.po.sluza.model.lock;
 
 import agh.po.sluza.model.ship.Direction;
+import agh.po.sluza.model.ship.Ship;
+import agh.po.sluza.model.ship.ShipFactory;
+import agh.po.sluza.model.ship.ShipQueue;
 
 import java.util.Objects;
 
@@ -10,15 +13,25 @@ public class Lock {
     private final Chamber chamber;
     private LockPhase phase = LockPhase.WAITING;
     private Direction currentDirection;
+    private final ShipQueue upQueue;
+    private final ShipQueue downQueue;
 
-    public Lock(Gate lower, Gate upper, Chamber chamber) {
-        this.lowerGate = Objects.requireNonNull(lower);
-        this.upperGate = Objects.requireNonNull(upper);
-        this.chamber = Objects.requireNonNull(chamber);
-
+    public Lock(Gate lower, Gate upper, Chamber chamber, int agingStep) {
         if(lower.getSide() != GateSide.LOWER || upper.getSide() != GateSide.UPPER){
             throw new IllegalArgumentException("Gates are in the wrong order");
         }
+        this.lowerGate = Objects.requireNonNull(lower);
+        this.upperGate = Objects.requireNonNull(upper);
+        this.chamber = Objects.requireNonNull(chamber);
+        this.upQueue = new ShipQueue(Direction.UP, agingStep);
+        this.downQueue = new ShipQueue(Direction.DOWN, agingStep);
+    }
+
+    private ShipQueue queueFor(Direction direction) {
+        return switch (direction) {
+            case UP -> upQueue;
+            case DOWN -> downQueue;
+        };
     }
 
     public LockPhase getPhase() {
@@ -97,6 +110,18 @@ public class Lock {
         } else {
             exitGate().advance();
         }
+    }
+
+    public void registerArrival(Ship ship) {
+        Objects.requireNonNull(ship, "Ship cannot be null");
+        if(ship.getWidth() > chamber.getWidth()){
+            throw new IllegalArgumentException("Ship is to wide for chamber");
+        }
+        queueFor(ship.getDirection()).enqueue(ship);
+    }
+
+    public int getQueueSize(Direction direction) {
+        return queueFor(direction).getSize();
     }
 
     public void advance() {
