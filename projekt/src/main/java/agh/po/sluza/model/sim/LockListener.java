@@ -1,0 +1,11 @@
+package agh.po.sluza.model.sim;
+
+import agh.po.sluza.model.ship.Direction;
+import agh.po.sluza.model.ship.Ship;
+
+public interface LockListener {
+    void onShipArrived(Ship ship, int tick);
+    void onShipBoarded(Ship ship, int tick);
+    void onShipExited(Ship ship, int tick);
+    void onCycleStarted(Direction direction, int tick);
+}
