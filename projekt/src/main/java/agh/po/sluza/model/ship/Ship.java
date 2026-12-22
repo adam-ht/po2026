@@ -7,6 +7,9 @@ public interface Ship {
     int getArrivalTick();
     int getBoardingTicks();
     int getBasePriority();
+
+    int getExitedTick();
+
     int getEffectivePriority(int currentTick, int agingStep);
     int getWaitingTime();
     void markBoarded(int currentTick);

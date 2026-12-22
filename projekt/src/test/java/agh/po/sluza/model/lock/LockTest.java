@@ -355,5 +355,45 @@ public class LockTest {
         assertEquals(6, chamber.getUsedCapacity());
         lock.advance();
         assertEquals(LockPhase.CLOSING_ENTRY_GATE, lock.getPhase());
+        assertEquals(6, cargo.getWaitingTime());
+    }
+
+    @Test
+    void allShipsAreMarkedExitedInBoardingOrder() {
+        ShipFactory factory = new ShipFactory();
+        Ship cargo = factory.create(ShipType.CARGO_SHIP, Direction.UP, 0);
+        Ship passenger = factory.create(ShipType.PASSENGER_BOAT, Direction.UP, 0);
+        lock.registerArrival(cargo);
+        lock.registerArrival(passenger);
+        lock.startCycle(Direction.UP);
+        advanceUntil(LockPhase.CLOSING_EXIT_GATE);
+        assertTrue(chamber.isEmpty());
+        assertEquals(passenger.getExitedTick() + 1, cargo.getExitedTick());
+
+    }
+
+    @Test
+    void exitGateClosesOnlyAfterLastShipLeaves() {
+        ShipFactory factory = new ShipFactory();
+        Ship cargo = factory.create(ShipType.CARGO_SHIP, Direction.UP, 0);
+        Ship passenger = factory.create(ShipType.PASSENGER_BOAT, Direction.UP, 0);
+        lock.registerArrival(cargo);
+        lock.registerArrival(passenger);
+        lock.startCycle(Direction.UP);
+        advanceUntil(LockPhase.UNBOARDING);
+        lock.advance(); // Passenger exits
+        assertEquals(LockPhase.UNBOARDING, lock.getPhase());
+        lock.advance(); // Cargo exits
+        assertEquals(LockPhase.UNBOARDING, lock.getPhase());
+        lock.advance();  // Closing exit gate
+        assertEquals(LockPhase.CLOSING_EXIT_GATE, lock.getPhase());
+    }
+
+    @Test
+    void unboardingWithEmptyChamberImmediatelyStartsClosingExitGate() {
+        lock.startCycle(Direction.UP);
+        advanceUntil(LockPhase.UNBOARDING);
+        lock.advance(); // Closing gate
+        assertEquals(LockPhase.CLOSING_EXIT_GATE, lock.getPhase());
     }
 }

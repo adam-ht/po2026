@@ -122,8 +122,13 @@ public class Lock {
     }
 
     private void advanceUnboarding(){
-        exitGate().startClosing();
-        phase = LockPhase.CLOSING_EXIT_GATE;
+        if(chamber.isEmpty()){
+            exitGate().startClosing();
+            phase = LockPhase.CLOSING_EXIT_GATE;
+            return;
+        }
+        chamber.removeNext().markExited(tick);
+
     }
 
     private void advanceClosingExitGate() {
