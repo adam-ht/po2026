@@ -4,13 +4,17 @@ import agh.po.sluza.model.ship.Direction;
 import agh.po.sluza.model.ship.Ship;
 import agh.po.sluza.model.ship.ShipQueue;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public class Lock {
+public class Lock implements Serializable {
+    private static final long serialVersionUID = 1L;
     private final Gate upperGate;
     private final Gate lowerGate;
     private final Chamber chamber;
@@ -21,7 +25,12 @@ public class Lock {
     private int tick = 0;
     private Ship boardingShip;
     private int boardingTicksLeft;
-    private final List<LockListener> listeners = new ArrayList<>();
+    private transient List<LockListener> listeners = new ArrayList<>();
+
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+        listeners = new ArrayList<>();
+    }
 
     private void notifyListeners(Consumer<LockListener> event) {
         listeners.forEach(event);

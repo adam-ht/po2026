@@ -8,6 +8,10 @@ import agh.po.sluza.model.ship.ShipType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -16,6 +20,16 @@ public class SimulationTest {
     private Lock lock;
     private ShipFactory factory;
     private Simulation simulation;
+
+    private Simulation copyBySerialization(Simulation original) throws Exception {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ObjectOutputStream out = new ObjectOutputStream(bytes)) {
+            out.writeObject(original);
+        }
+        try (ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
+            return (Simulation) in.readObject();
+        }
+    }
 
     @BeforeEach
     void setUp() {
@@ -145,5 +159,28 @@ public class SimulationTest {
         assertEquals(LockPhase.BOARDING, snapshot.phase());
         assertTrue(snapshot.upQueue().isEmpty());
         assertEquals(1, snapshot.chamberOccupants().size());
+    }
+
+    @Test
+    void simulationSurvivesSerialization() throws Exception {
+        simulation.addShip(ShipType.PASSENGER_BOAT, Direction.UP);
+        simulation.addShip(ShipType.BARGE, Direction.DOWN);
+        for (int i = 0; i < 10; i++) simulation.step();
+
+        Simulation loaded = copyBySerialization(simulation);
+
+        assertEquals(simulation.getSnapshot(), loaded.getSnapshot());
+    }
+
+    @Test
+    void loadedSimulationKeepsWorking() throws Exception {
+        simulation.addShip(ShipType.PASSENGER_BOAT, Direction.UP);
+        for (int i = 0; i < 10; i++) simulation.step();
+
+        Simulation loaded = copyBySerialization(simulation);
+
+        loaded.addShip(ShipType.CARGO_SHIP, Direction.DOWN);
+        for (int i = 0; i < 100; i++) loaded.step();
+        assertEquals(110, loaded.getTick());
     }
 }

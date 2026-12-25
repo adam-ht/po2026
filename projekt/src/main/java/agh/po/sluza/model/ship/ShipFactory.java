@@ -1,8 +1,10 @@
 package agh.po.sluza.model.ship;
 
+import java.io.Serializable;
 import java.util.Objects;
 
-public class ShipFactory {
+public class ShipFactory implements Serializable {
+    private static final long serialVersionUID = 1L;
     private int nextId = 1;
 
     public Ship create(ShipType type, Direction direction, int currentTick){

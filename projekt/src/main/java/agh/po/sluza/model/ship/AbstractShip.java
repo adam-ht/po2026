@@ -1,8 +1,10 @@
 package agh.po.sluza.model.ship;
 
+import java.io.Serializable;
 import java.util.Objects;
 
 public abstract class AbstractShip implements Ship {
+    private static final long serialVersionUID = 1L;
     private final int id;
     private final Direction direction;
     private final int arrivalTick;

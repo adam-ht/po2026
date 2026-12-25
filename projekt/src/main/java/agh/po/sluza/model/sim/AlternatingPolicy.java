@@ -1,9 +1,12 @@
 package agh.po.sluza.model.sim;
 
 import agh.po.sluza.model.ship.Direction;
+
+import java.io.Serializable;
 import java.util.Optional;
 
-public class AlternatingPolicy implements DirectionPolicy {
+public class AlternatingPolicy implements DirectionPolicy, Serializable {
+    private static final long serialVersionUID = 1L;
     @Override
     public Optional<Direction> chooseNext(int upQueueSize, int downQueueSize, Direction lastDirection) {
         if(upQueueSize < 0 || downQueueSize < 0){

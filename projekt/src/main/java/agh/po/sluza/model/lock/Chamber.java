@@ -2,10 +2,12 @@ package agh.po.sluza.model.lock;
 
 import agh.po.sluza.model.ship.Ship;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Chamber {
+public class Chamber implements Serializable {
+    private static final long serialVersionUID = 1L;
     private final double lowerLevel;
     private final double upperLevel;
     private final double levelRatePerTick;

@@ -8,10 +8,12 @@ import agh.po.sluza.model.ship.Ship;
 import agh.po.sluza.model.ship.ShipFactory;
 import agh.po.sluza.model.ship.ShipType;
 
+import java.io.Serializable;
 import java.util.Objects;
 import java.util.Optional;
 
-public class Simulation {
+public class Simulation implements Serializable {
+    private static final long serialVersionUID = 1L;
     private final Lock lock;
     private final DirectionPolicy policy;
     private final ShipFactory factory;

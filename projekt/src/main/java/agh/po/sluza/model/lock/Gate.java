@@ -1,9 +1,10 @@
 package agh.po.sluza.model.lock;
 
+import java.io.Serializable;
 import java.util.Objects;
 
-public class Gate {
-
+public class Gate implements Serializable {
+    private static final long serialVersionUID = 1L;
     private final GateSide side;
     private final int gateTicks;
     private GateState state = GateState.CLOSED;
