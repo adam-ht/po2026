@@ -25,7 +25,7 @@ public class Simulation {
 
     }
 
-    public void step() {
+    public synchronized void step() {
         for(Ship ship : generator.generate(lock.getTick())) {
             lock.registerArrival(ship);
         }
@@ -38,20 +38,20 @@ public class Simulation {
         lock.advance();
     }
 
-    public void addShip(ShipType type, Direction direction) {
+    public synchronized void addShip(ShipType type, Direction direction) {
         Ship ship = factory.create(type, direction, lock.getTick());
         lock.registerArrival(ship);
     }
 
-    public SimulationSnapshot getSnapshot() {
+    public synchronized SimulationSnapshot getSnapshot() {
         return new SimulationSnapshot(lock.getTick(), lock.getPhase(), lock.getWaterLevel(), lock.getLowerGateState(), lock.getUpperGateState(), lock.getCurrentDirection(), lock.getQueueDescriptions(Direction.UP), lock.getQueueDescriptions(Direction.DOWN), lock.getChamberDescriptions());
     }
 
-    public void addListener(LockListener listener) {
+    public synchronized void addListener(LockListener listener) {
         lock.addListener(listener);
     }
 
-    public int getTick() {
+    public synchronized int getTick() {
         return lock.getTick();
     }
 }
