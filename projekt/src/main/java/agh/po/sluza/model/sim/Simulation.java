@@ -1,6 +1,7 @@
 package agh.po.sluza.model.sim;
 
 import agh.po.sluza.model.lock.Lock;
+import agh.po.sluza.model.lock.LockListener;
 import agh.po.sluza.model.lock.LockPhase;
 import agh.po.sluza.model.ship.Direction;
 import agh.po.sluza.model.ship.Ship;
@@ -47,7 +48,7 @@ public class Simulation {
     }
 
     public void addListener(LockListener listener) {
-        throw new UnsupportedOperationException("TODO");
+        lock.addListener(listener);
     }
 
     public int getTick() {

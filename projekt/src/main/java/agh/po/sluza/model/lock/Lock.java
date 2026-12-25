@@ -4,9 +4,11 @@ import agh.po.sluza.model.ship.Direction;
 import agh.po.sluza.model.ship.Ship;
 import agh.po.sluza.model.ship.ShipQueue;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 public class Lock {
     private final Gate upperGate;
@@ -19,6 +21,11 @@ public class Lock {
     private int tick = 0;
     private Ship boardingShip;
     private int boardingTicksLeft;
+    private final List<LockListener> listeners = new ArrayList<>();
+
+    private void notifyListeners(Consumer<LockListener> event) {
+        listeners.forEach(event);
+    }
 
     public Lock(Gate lower, Gate upper, Chamber chamber, int agingStep) {
         this.lowerGate = Objects.requireNonNull(lower);
@@ -62,6 +69,12 @@ public class Lock {
         }
         this.currentDirection = Objects.requireNonNull(direction);
         this.phase = LockPhase.LEVELING_TO_ENTRY;
+        notifyListeners(l -> l.onCycleStarted(direction, tick));
+    }
+
+    public void addListener(LockListener listener){
+        Objects.requireNonNull(listener, "Listener cannot be null");
+        listeners.add(listener);
     }
 
     private void advanceOpening(Gate gate, LockPhase nextPhase) {
@@ -103,6 +116,7 @@ public class Lock {
         if(boardingTicksLeft == 0) {
             chamber.add(boardingShip);
             boardingShip.markBoarded(tick);
+            notifyListeners(l -> l.onShipBoarded(boardingShip, tick));
             boardingShip = null;
         }
     }
@@ -127,16 +141,19 @@ public class Lock {
             phase = LockPhase.CLOSING_EXIT_GATE;
             return;
         }
-        chamber.removeNext().markExited(tick);
-
+        Ship ship = chamber.removeNext();
+        ship.markExited(tick);
+        notifyListeners(l -> l.onShipExited(ship, tick));
     }
 
     public void registerArrival(Ship ship) {
         Objects.requireNonNull(ship, "Ship cannot be null");
-        if(ship.getWidth() > chamber.getWidth()){
+        if (ship.getWidth() > chamber.getWidth()) {
             throw new IllegalArgumentException("Ship is too wide for chamber");
         }
         queueFor(ship.getDirection()).enqueue(ship);
+
+        notifyListeners(l -> l.onShipArrived(ship, tick));
     }
 
     public int getQueueSize(Direction direction) {

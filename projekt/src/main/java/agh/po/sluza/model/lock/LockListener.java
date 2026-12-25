@@ -1,4 +1,4 @@
-package agh.po.sluza.model.sim;
+package agh.po.sluza.model.lock;
 
 import agh.po.sluza.model.ship.Direction;
 import agh.po.sluza.model.ship.Ship;

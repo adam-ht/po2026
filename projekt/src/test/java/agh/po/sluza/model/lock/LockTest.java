@@ -4,6 +4,7 @@ import agh.po.sluza.model.ship.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -12,6 +13,23 @@ public class LockTest {
     private Gate upperGate;
     private Chamber chamber;
     private Lock lock;
+
+    private static class RecordingListener implements LockListener {
+        final List<String> events = new ArrayList<>();
+
+        @Override public void onShipArrived(Ship ship, int tick) {
+            events.add("arrived " + ship.getId() + " t" + tick);
+        }
+        @Override public void onShipBoarded(Ship ship, int tick) {
+            events.add("boarded " + ship.getId() + " t" + tick);
+        }
+        @Override public void onShipExited(Ship ship, int tick) {
+            events.add("exited " + ship.getId() + " t" + tick);
+        }
+        @Override public void onCycleStarted(Direction direction, int tick) {
+            events.add("cycle started " + direction + " t" + tick);
+        }
+    }
 
     private void advanceUntil(LockPhase target) {
         for (int i = 0; i < 100; i++) {
@@ -463,5 +481,64 @@ public class LockTest {
 
         advanceUntil(LockPhase.WAITING);
         assertEquals(Direction.UP, lock.getCurrentDirection());
+    }
+
+    @Test
+    void registerArrivalNotifiesListener() {
+        RecordingListener listener = new RecordingListener();
+        lock.addListener(listener);
+        Ship boat = new ShipFactory().create(ShipType.PASSENGER_BOAT, Direction.UP, 0);
+
+        lock.registerArrival(boat);
+
+        assertEquals(List.of("arrived 1 t0"), listener.events);
+    }
+
+    @Test
+    void registerArrivalDoesNotNotifyListenerWhenShipTooWide() {
+        RecordingListener listener = new RecordingListener();
+        Gate lowerGate1 = new Gate(GateSide.LOWER, 2);
+        Gate upperGate1 = new Gate(GateSide.UPPER, 2);
+        Chamber narrowChamber = new Chamber(0.0, 4.0, 0.5, 8, 2);
+        Lock narrowLock = new Lock(lowerGate1, upperGate1, narrowChamber, 1);
+        narrowLock.addListener(listener);
+        Ship barge = new ShipFactory().create(ShipType.BARGE, Direction.UP, 0);
+
+        assertThrows(IllegalArgumentException.class, ()-> narrowLock.registerArrival(barge));
+        assertEquals(0, narrowLock.getQueueSize(Direction.UP));
+        assertEquals(List.of(), listener.events);
+    }
+
+    @Test
+    void listenerReceivesEventsOfSingleBoatInOrder() {
+        RecordingListener listener = new RecordingListener();
+        lock.addListener(listener);
+        Ship boat = new ShipFactory().create(ShipType.PASSENGER_BOAT, Direction.UP, 0);
+
+        lock.registerArrival(boat);
+        lock.startCycle(Direction.UP);
+        advanceUntil(LockPhase.WAITING);
+
+        assertEquals(List.of("arrived 1 t0", "cycle started UP t0", "boarded 1 t4",
+                "exited 1 t" + boat.getExitedTick()), listener.events);
+    }
+
+    @Test
+    void allListenersReceiveEvent() {
+        RecordingListener first = new RecordingListener();
+        RecordingListener second = new RecordingListener();
+        lock.addListener(first);
+        lock.addListener(second);
+        Ship boat = new ShipFactory().create(ShipType.PASSENGER_BOAT, Direction.UP, 0);
+
+        lock.registerArrival(boat);
+
+        assertEquals(List.of("arrived 1 t0"), first.events);
+        assertEquals(List.of("arrived 1 t0"), second.events);
+    }
+
+    @Test
+    void addListenerThrows() {
+        assertThrows(NullPointerException.class, ()-> lock.addListener(null));
     }
 }
