@@ -1,7 +1,10 @@
 package agh.po.sluza.model.lock;
 
-public class Gate {
+import java.io.Serializable;
+import java.util.Objects;
 
+public class Gate implements Serializable {
+    private static final long serialVersionUID = 1L;
     private final GateSide side;
     private final int gateTicks;
     private GateState state = GateState.CLOSED;
@@ -11,7 +14,7 @@ public class Gate {
         if (gateTicks <= 0) {
             throw new IllegalArgumentException("Gate ticks must be positive");
         }
-        this.side = side;
+        this.side = Objects.requireNonNull(side, "Side must not be null");
         this.gateTicks = gateTicks;
 
     }
@@ -38,7 +41,7 @@ public class Gate {
             state = GateState.CLOSING;
             ticksLeft = gateTicks;
         } else {
-            throw new IllegalStateException("Gate is not opened");
+            throw new IllegalStateException("Gate is not open");
         }
     }
 
@@ -54,5 +57,13 @@ public class Gate {
                 state = GateState.OPEN;
             }
         }
+    }
+
+    public boolean isClosed() {
+        return state == GateState.CLOSED;
+    }
+
+    public boolean isOpen() {
+        return state == GateState.OPEN;
     }
 }

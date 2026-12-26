@@ -31,6 +31,7 @@ package "model.ship" {
         +getDirection(): Direction
         +getArrivalTick(): int
         +getLength(): int
+        +getWidth(): int
         +getBoardingTicks(): int
         +getBasePriority(): int
         +getEffectivePriority(currentTick: int, agingStep: int): int
