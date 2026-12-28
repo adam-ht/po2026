@@ -12,7 +12,7 @@ public class Statistics implements LockListener {
     private int exitedCount = 0;
     private int cycleCount = 0;
     private long totalWaitTime = 0;
-    private long maxWaitTime = 0;
+    private int maxWaitTime = 0;
 
     @Override
     public synchronized void onShipArrived(Ship ship, int tick) {
@@ -64,7 +64,7 @@ public class Statistics implements LockListener {
         return (double) totalWaitTime / boardedCount;
     }
 
-    public synchronized double getMaxWaitTime() {
+    public synchronized int getMaxWaitTime() {
         return maxWaitTime;
     }
 }
