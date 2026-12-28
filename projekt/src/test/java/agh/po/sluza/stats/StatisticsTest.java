@@ -77,4 +77,67 @@ public class StatisticsTest {
         assertEquals(0, statistics.getExitedCount());
         assertEquals(0, statistics.getCycleCount());
     }
+
+    @Test
+    void averageWaitTimeOfOneShip() {
+        Ship ship = new ShipFactory().create(ShipType.PASSENGER_BOAT, Direction.UP, 2);
+
+        statistics.onShipBoarded(ship, 7);
+
+        assertEquals(5.0, statistics.getAverageWaitTime(), 1e-9);
+    }
+
+    @Test
+    void averageWaitTimeOfTwoShips() {
+        Ship first = new ShipFactory().create(ShipType.PASSENGER_BOAT, Direction.UP, 2);
+        Ship second = new ShipFactory().create(ShipType.PASSENGER_BOAT, Direction.UP, 4);
+
+        statistics.onShipBoarded(first, 7);   // czekał 5
+        statistics.onShipBoarded(second, 7);  // czekał 3
+
+        assertEquals(4.0, statistics.getAverageWaitTime(), 1e-9);
+    }
+
+    @Test
+    void averageWaitTimeIsZeroWhenNobodyBoarded() {
+        assertEquals(0.0, statistics.getAverageWaitTime(), 1e-9);
+    }
+
+    @Test
+    void averageWaitTimeIsNotRoundedDown() {
+        Ship first = new ShipFactory().create(ShipType.PASSENGER_BOAT, Direction.UP, 2);
+        Ship second = new ShipFactory().create(ShipType.PASSENGER_BOAT, Direction.UP, 5);
+
+        statistics.onShipBoarded(first, 7);   // czekał 5
+        statistics.onShipBoarded(second, 7);  // czekał 2
+
+        assertEquals(3.5, statistics.getAverageWaitTime(), 1e-9);
+    }
+
+    @Test
+    void maxWaitTimeIsZeroWhenNobodyBoarded() {
+        assertEquals(0, statistics.getMaxWaitTime());
+    }
+
+    @Test
+    void maxWaitTimeOfLongerWaitFirst() {
+        Ship slow = new ShipFactory().create(ShipType.PASSENGER_BOAT, Direction.UP, 2);
+        Ship fast = new ShipFactory().create(ShipType.PASSENGER_BOAT, Direction.UP, 5);
+
+        statistics.onShipBoarded(slow, 7);   // czekał 5
+        statistics.onShipBoarded(fast, 7);   // czekał 2
+
+        assertEquals(5, statistics.getMaxWaitTime());
+    }
+
+    @Test
+    void maxWaitTimeOfLongerWaitLast() {
+        Ship fast = new ShipFactory().create(ShipType.PASSENGER_BOAT, Direction.UP, 5);
+        Ship slow = new ShipFactory().create(ShipType.PASSENGER_BOAT, Direction.UP, 2);
+
+        statistics.onShipBoarded(fast, 7);   // czekał 2
+        statistics.onShipBoarded(slow, 7);   // czekał 5
+
+        assertEquals(5, statistics.getMaxWaitTime());
+    }
 }

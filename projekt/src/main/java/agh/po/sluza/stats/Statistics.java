@@ -11,6 +11,8 @@ public class Statistics implements LockListener {
     private int boardedCount = 0;
     private int exitedCount = 0;
     private int cycleCount = 0;
+    private long totalWaitTime = 0;
+    private long maxWaitTime = 0;
 
     @Override
     public synchronized void onShipArrived(Ship ship, int tick) {
@@ -21,6 +23,9 @@ public class Statistics implements LockListener {
     @Override
     public synchronized void onShipBoarded(Ship ship, int tick) {
         Objects.requireNonNull(ship, "Ship cannot be null");
+        int wait = tick - ship.getArrivalTick();
+        totalWaitTime += wait;
+        maxWaitTime = Math.max(maxWaitTime, wait);
         boardedCount++;
     }
 
@@ -50,5 +55,16 @@ public class Statistics implements LockListener {
 
     public synchronized int getCycleCount() {
         return cycleCount;
+    }
+
+    public synchronized double getAverageWaitTime() {
+        if (boardedCount == 0) {
+            return 0.0;
+        }
+        return (double) totalWaitTime / boardedCount;
+    }
+
+    public synchronized double getMaxWaitTime() {
+        return maxWaitTime;
     }
 }
