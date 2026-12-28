@@ -54,10 +54,6 @@ public class Lock implements Serializable {
         };
     }
 
-    public LockPhase getPhase() {
-        return phase;
-    }
-
     private Gate entryGate() {
         if(currentDirection == Direction.UP){
             return lowerGate;
@@ -70,20 +66,6 @@ public class Lock implements Serializable {
             return upperGate;
         }
         return lowerGate;
-    }
-
-    public void startCycle(Direction direction){
-        if(phase != LockPhase.WAITING){
-            throw new IllegalStateException("Gate is not ready to startCycle");
-        }
-        this.currentDirection = Objects.requireNonNull(direction);
-        this.phase = LockPhase.LEVELING_TO_ENTRY;
-        notifyListeners(l -> l.onCycleStarted(direction, tick));
-    }
-
-    public void addListener(LockListener listener){
-        Objects.requireNonNull(listener, "Listener cannot be null");
-        listeners.add(listener);
     }
 
     private void advanceOpening(Gate gate, LockPhase nextPhase) {
@@ -213,5 +195,23 @@ public class Lock implements Serializable {
 
     public List<String> getChamberDescriptions() {
         return chamber.getOccupantDescriptions();
+    }
+
+    public LockPhase getPhase() {
+        return phase;
+    }
+
+    public void startCycle(Direction direction){
+        if(phase != LockPhase.WAITING){
+            throw new IllegalStateException("Gate is not ready to startCycle");
+        }
+        this.currentDirection = Objects.requireNonNull(direction);
+        this.phase = LockPhase.LEVELING_TO_ENTRY;
+        notifyListeners(l -> l.onCycleStarted(direction, tick));
+    }
+
+    public void addListener(LockListener listener){
+        Objects.requireNonNull(listener, "Listener cannot be null");
+        listeners.add(listener);
     }
 }

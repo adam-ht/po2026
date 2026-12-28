@@ -6,7 +6,7 @@ skinparam shadowing false
 skinparam packageStyle rectangle
 
 ' Aktorzy: Operator i Kapitan to ludzie (w symulacji ich działania są
-' odgrywane przez program), Zegar symulacji to aktor systemowy.
+' odgrywane przez program), Zegar symulacji (SimulationRunner) to aktor systemowy.
 actor "Operator" as Op
 actor "Kapitan statku" as Cap
 actor "Zegar symulacji" as Clock <<system>>
@@ -14,11 +14,9 @@ actor "Zegar symulacji" as Clock <<system>>
 rectangle "Symulator śluzy wodnej" {
 
     package "Sterowanie symulacją" {
-        usecase "Skonfigurować symulację" as UC_Config
         usecase "Uruchomić symulację" as UC_Start
         usecase "Wstrzymać / wznowić symulację" as UC_Pause
-        usecase "Zatrzymać awaryjnie" as UC_Halt
-        usecase "Wznowić po awarii" as UC_Resume
+        usecase "Zatrzymać symulację" as UC_Stop
         usecase "Zapisać stan symulacji" as UC_Save
         usecase "Wczytać stan symulacji" as UC_Load
     }
@@ -41,16 +39,13 @@ rectangle "Symulator śluzy wodnej" {
         usecase "Wykonać krok symulacji" as UC_Step
         usecase "Wygenerować nowe statki" as UC_Generate
         usecase "Przesunąć fazę pracy śluzy" as UC_Phase
-        usecase "Sprawdzić reguły bezpieczeństwa" as UC_Safety
     }
 }
 
 ' --- Operator ---
-Op --> UC_Config
 Op --> UC_Start
 Op --> UC_Pause
-Op --> UC_Halt
-Op --> UC_Resume
+Op --> UC_Stop
 Op --> UC_Save
 Op --> UC_Load
 Op --> UC_View
@@ -74,24 +69,16 @@ UC_Pass .> UC_Wait : <<include>>
 UC_Pass .> UC_Board : <<include>>
 UC_Pass .> UC_Exit : <<include>>
 
-' Każdy krok symulacji to: nowe statki, ruch fazy śluzy, kontrola reguł.
+' Każdy krok symulacji to: nowe statki i ruch fazy śluzy.
 UC_Step .> UC_Generate : <<include>>
 UC_Step .> UC_Phase : <<include>>
-UC_Step .> UC_Safety : <<include>>
-
-' Awaryjne zatrzymanie zachodzi tylko wtedy, gdy operator je zażąda
-' albo kontrola reguł wykryje naruszenie – stąd <<extend>>.
-UC_Halt .> UC_Safety : <<extend>>
-' "Wznowić po awarii" jest osobnym przypadkiem – warunek wstępny:
-' śluza jest w stanie HALTED (nie jest to rozszerzenie żadnego innego).
 
 ' Mapowanie na diagramy sekwencji (jeden plik na przypadek użycia):
 '   Zgłosić przybycie do śluzy   -> 02-sekwencja-przybycie-statku.puml
 '   Wykonać krok symulacji       -> 02-sekwencja-krok-symulacji.puml
 '   Przepłynąć przez śluzę       -> 02-sekwencja-przeplyniecie-statku.puml
-'   Zatrzymać awaryjnie / wznowić -> 02-sekwencja-awaryjne-zatrzymanie.puml
 '   Zapisać / wczytać stan        -> 02-sekwencja-zapis-i-odczyt-stanu.puml
-' Pozostałe przypadki (konfiguracja, podgląd, statystyki) są proste
+' Pozostałe przypadki (sterowanie, podgląd, statystyki) są proste
 ' i nie mają własnych diagramów sekwencji.
 ' Operator wydaje polecenia w konsoli (CLI zamiast GUI); "Wczytać stan"
 ' odbywa się przy starcie programu (argument wiersza poleceń).

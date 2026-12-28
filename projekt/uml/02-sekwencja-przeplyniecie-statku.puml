@@ -2,107 +2,100 @@
 title Sekwencja: przepłynięcie statku w górę (kierunek UP) – pełny cykl śluzy
 ' Przypadek użycia: "Przepłynąć przez śluzę"
 ' Założenie: statek już czeka w kolejce (zob. 02-sekwencja-przybycie-statku.puml).
-' Każda faza trwa tyle taktów, ile potrzeba – tu pokazany jest jej początek i warunek końca.
+' Każdy takt to jedno Simulation.step() -> lock.advance(): jedna akcja na takt,
+' zmiana fazy następuje w takcie, w którym warunek końca fazy jest spełniony.
+' Dla kierunku UP: brama wejściowa = dolna, brama wyjściowa = górna.
 
 skinparam shadowing false
 autonumber
 
-participant "lock : Lock" as Lock
-participant "phase : LockPhase" as Phase
+participant "simulation : Simulation" as Simulation
 participant "policy : DirectionPolicy" as Policy
+participant "lock : Lock" as Lock
 participant "upQueue : ShipQueue" as Queue
 participant "ship : Ship" as Ship
 participant "lowerGate : Gate" as EntryGate
 participant "chamber : Chamber" as Chamber
 participant "upperGate : Gate" as ExitGate
-participant "rules : SafetyRules" as Rules
-participant "listener : LockListener" as Listener
+participant "statistics : Statistics" as Statistics
 
 == WAITING – wybór kierunku ==
-Lock -> Phase : WAITING.update(lock, currentTick)
-Phase -> Lock : chooseDirection(currentTick)
-Lock -> Policy : choose(upQueue, downQueue, lastDirection, currentTick)
-Policy --> Lock : Optional(UP)
-Lock --> Phase : true
-note over Phase : poziom komory ≠ poziom bramy dolnej, więc\nnastępna faza: LEVELING_TO_ENTRY\n(gdy równe – od razu OPENING_ENTRY_GATE)
+Simulation -> Policy : chooseNext(upQueueSize, downQueueSize, lastDirection)
+Policy --> Simulation : Optional(UP)
+Simulation -> Lock : startCycle(UP)
+note right of Lock : ustawia currentDirection = UP\ni fazę LEVELING_TO_ENTRY
+Lock -> Statistics : onCycleStarted(UP, tick)
 
 == LEVELING_TO_ENTRY – opuszczenie pustej komory ==
 loop dopóki komora nie zrówna się z poziomem dolnym
-    Lock -> Phase : update(lock, currentTick)
-    Phase -> Lock : levelStep(LOWER)
-    Lock -> Rules : canChangeLevel(lock)
-    Rules --> Lock : true (obie bramy CLOSED)
+    Lock -> Chamber : isLevelWith(LOWER)
+    Chamber --> Lock : false
     Lock -> Chamber : drainStep()
 end
+Lock -> EntryGate : startOpening()
+note right of Lock : faza: OPENING_ENTRY_GATE
 
 == OPENING_ENTRY_GATE ==
-Lock -> Phase : OPENING_ENTRY_GATE.onEnter(lock, currentTick)
-Phase -> Lock : openGate(getEntryGate())
-Lock -> Rules : canOpenGate(LOWER, lock)
-Rules --> Lock : true (poziom równy, druga brama CLOSED)
-Lock -> EntryGate : startOpening()
-loop gateTicks taktów
+loop dopóki brama wejściowa nie jest OPEN
     Lock -> EntryGate : advance()
 end
-EntryGate --> Lock : state == OPEN
-Lock -> Listener : onPhaseChanged(OPENING_ENTRY_GATE, BOARDING, currentTick)
+note right of Lock : faza: BOARDING
 
-== BOARDING – wpuszczanie statków ==
-loop dopóki coś się mieści i nie minęło boardingWindow
-    Phase -> Lock : boardStep(currentTick)
-    Lock -> Chamber : getRemainingCapacity()
-    Chamber --> Lock : remainingCapacity
-    Lock -> Queue : pollBestFitting(remainingCapacity, currentTick)
+== BOARDING – wpuszczanie statków (po jednym naraz) ==
+loop dopóki w kolejce jest statek, który się mieści
+    Lock -> Chamber : getRemainingCapacity(), getWidth()
+    Lock -> Queue : pollBestFitting(remainingCapacity, width, tick)
     Queue --> Lock : Optional(ship)
     loop ship.getBoardingTicks() taktów
         Lock -> Lock : boardingTicksLeft--
     end
     Lock -> Chamber : add(ship)
-    Lock -> Ship : markBoarded(currentTick)
-    Lock -> Listener : onShipBoarded(ship, currentTick)
+    Lock -> Ship : markBoarded(tick)
+    Lock -> Statistics : onShipBoarded(ship, tick)
 end
-note over Phase : koniec fazy: nic się już nie mieści\nlub minął boardingWindow (i komora niepusta)
+Queue --> Lock : Optional.empty()
+note right of Lock : nic już się nie mieści\n(długość lub szerokość)
+Lock -> EntryGate : startClosing()
+note right of Lock : faza: CLOSING_ENTRY_GATE
 
 == CLOSING_ENTRY_GATE ==
-Lock -> EntryGate : startClosing()
-loop gateTicks taktów
+loop dopóki brama wejściowa nie jest CLOSED
     Lock -> EntryGate : advance()
 end
-EntryGate --> Lock : state == CLOSED
+note right of Lock : faza: LEVELING_TO_EXIT
 
 == LEVELING_TO_EXIT – napełnianie komory ze statkami ==
 loop dopóki komora nie zrówna się z poziomem górnym
-    Phase -> Lock : levelStep(UPPER)
-    Lock -> Rules : canChangeLevel(lock)
-    Rules --> Lock : true
+    Lock -> Chamber : isLevelWith(UPPER)
+    Chamber --> Lock : false
     Lock -> Chamber : fillStep()
 end
+Lock -> ExitGate : startOpening()
+note right of Lock : faza: OPENING_EXIT_GATE
 
 == OPENING_EXIT_GATE ==
-Phase -> Lock : openGate(getExitGate())
-Lock -> Rules : canOpenGate(UPPER, lock)
-Rules --> Lock : true
-Lock -> ExitGate : startOpening()
-loop gateTicks taktów
+loop dopóki brama wyjściowa nie jest OPEN
     Lock -> ExitGate : advance()
 end
+note right of Lock : faza: UNBOARDING
 
-== UNBOARDING – opuszczanie komory ==
+== UNBOARDING – opuszczanie komory (jeden statek na takt) ==
 loop dopóki komora niepusta
-    Phase -> Lock : unboardStep(currentTick)
     Lock -> Chamber : removeNext()
     Chamber --> Lock : ship
-    Lock -> Ship : markExited(currentTick)
-    Lock -> Listener : onShipExited(ship, currentTick)
-    note right of Listener : Statistics dolicza czas oczekiwania\n(ship.getWaitingTime())
-end
+    Lock -> Ship : markExited(tick)
+    Lock -> Statistics : onShipExited(ship, tick)
 
-== CLOSING_EXIT_GATE ==
-Lock -> ExitGate : startClosing()
-loop gateTicks taktów
-    Lock -> ExitGate : advance()
-end
-ExitGate --> Lock : state == CLOSED
-Lock -> Listener : onPhaseChanged(CLOSING_EXIT_GATE, WAITING, currentTick)
+    note right of Statistics : Statistics dolicza wyjście statku
+    end
 
-@enduml
+    Lock -> ExitGate : startClosing()
+    note right of Lock : faza: CLOSING_EXIT_GATE
+
+    == CLOSING_EXIT_GATE ==
+    loop dopóki brama wyjściowa nie jest CLOSED
+        Lock -> ExitGate : advance()
+    end
+    note right of Lock : faza: WAITING – cykl zakończony
+
+    @enduml

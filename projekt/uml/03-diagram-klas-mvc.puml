@@ -10,25 +10,54 @@ hide empty members
 ' Strzałki zależności idą tylko w stronę modelu: view i controller znają model,
 ' model nie zna ich (zdarzenia dostarcza przez interfejs LockListener).
 ' Pełny model klas: 03-diagram-klas.puml (tu tylko klasy graniczne).
+' Pakiety view, controller, storage i app są po stronie Gracjana –
+' nazwy uzgodnić z kodem.
 
 package "model" {
     package "model.sim" {
         class Simulation {
             +step()
             +addShip(type: ShipType, direction: Direction)
-            +emergencyStop()
-            +resumeAfterEmergency(): boolean
-            +createSnapshot(): SimulationSnapshot
+            +getSnapshot(): SimulationSnapshot
             +addListener(listener: LockListener)
-            +getStatistics(): Statistics
+            +getTick(): int
         }
-        class SimulationSnapshot
-        class Statistics
+        class SimulationRunner {
+            -delayMillis: long
+            -simulation: Simulation
+            -running: boolean
+            -paused: boolean
+            +run()
+            +start()
+            +stop()
+            +pause()
+            +resume()
+        }
+        class SimulationSnapshot <<record>>
     }
     package "model.lock" {
         interface LockListener
     }
 }
+
+package "stats" {
+    class Statistics {
+        +getArrivedCount(): int
+        +getBoardedCount(): int
+        +getExitedCount(): int
+        +getCycleCount(): int
+        +getAverageWaitTime(): double
+        +getMaxWaitTime(): int
+    }
+}
+
+note bottom of SimulationRunner
+  Wątek symulacji (Runnable): co delayMillis wywołuje
+  simulation.step(). running / paused są volatile;
+  stan modelu chroni synchronized w klasie Simulation.
+  Widok odświeża się osobno (wątek konsoli) przez
+  simulation.getSnapshot() i zdarzenia LockListener.
+end note
 
 package "view" {
     interface SimulationView {
@@ -60,26 +89,6 @@ package "controller" {
         +getRunner(): SimulationRunner
     }
 
-    class SimulationRunner {
-        -simulation: Simulation
-        -view: SimulationView
-        -tickMillis: long
-        -paused: boolean
-        -running: boolean
-        +run()
-        +setPaused(paused: boolean)
-        +isPaused(): boolean
-        +stop()
-    }
-
-    note bottom of SimulationRunner
-      Wątek symulacji (Runnable): co tickMillis wywołuje
-      simulation.step() i view.render(snapshot).
-      paused / running są volatile; stan modelu chroni
-      synchronized w klasie Simulation.
-      Wątek główny czyta polecenia z konsoli.
-    end note
-
     interface Command {
         +execute(controller: SimulationController): String
     }
@@ -92,8 +101,6 @@ package "controller" {
         -type: ShipType
         -direction: Direction
     }
-    class EmergencyStopCommand
-    class ResumeCommand
     class PauseCommand
     class ShowStatsCommand
     class SaveCommand {
@@ -102,7 +109,7 @@ package "controller" {
 
     note bottom of CommandFactory
       Wzorce Factory + Command: wiersz z konsoli
-      ("add up cargo", "halt", "save stan.dat")
+      ("add up cargo", "pause", "save stan.dat")
       zamieniany jest na obiekt polecenia.
     end note
 }
@@ -117,6 +124,8 @@ package "storage" {
       Zapis i odczyt stanu: ObjectOutputStream /
       ObjectInputStream. save() blokuje simulation
       (synchronized), żeby nie zapisać połowy taktu.
+      Słuchacze (Statistics, widok) trzeba po wczytaniu
+      zarejestrować ponownie.
     end note
 }
 
@@ -134,30 +143,28 @@ ConsoleView ..|> SimulationView
 SimulationView ..> SimulationSnapshot
 
 ' --- kontroler ---
-SimulationController "1" *-- "1" SimulationRunner
 SimulationController "1" *-- "1" CommandFactory
+SimulationController --> "1" SimulationRunner
 SimulationController --> "1" Simulation
 SimulationController --> "1" SimulationView
-SimulationRunner ..|> Runnable
-SimulationRunner --> Simulation
-SimulationRunner --> SimulationView
 CommandFactory ..> Command : <<create>>
 Command <|.. AddShipCommand
-Command <|.. EmergencyStopCommand
-Command <|.. ResumeCommand
 Command <|.. PauseCommand
 Command <|.. ShowStatsCommand
 Command <|.. SaveCommand
 Command ..> SimulationController
 SaveCommand ..> SimulationStorage
+ShowStatsCommand ..> Statistics
 
 ' --- model, storage, app ---
+SimulationRunner ..|> Runnable
+SimulationRunner --> Simulation
 Simulation ..> SimulationSnapshot : <<create>>
-Simulation "1" *-- "1" Statistics
 Statistics ..|> LockListener
 SimulationStorage ..> Simulation
 Main ..> SimulationStorage
 Main ..> SimulationController
 Main ..> ConsoleView
+Main ..> Statistics
 
 @enduml
