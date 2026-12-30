@@ -5,44 +5,33 @@ skinparam shadowing false
 hide empty description
 
 ' Jeden pełny cykl: WAITING -> ... -> CLOSING_EXIT_GATE -> WAITING.
-' Kierunek cyklu wybiera DirectionPolicy w fazie WAITING.
-' HALTED może zatrzymać śluzę w dowolnej fazie; po wznowieniu wracamy
-' do tej samej fazy (historia [H]), a nie na początek cyklu.
+' Kierunek cyklu wybiera DirectionPolicy (wołana z Simulation) w fazie WAITING.
+' Jedna akcja na takt: faza zmienia się w takcie, w którym warunek jest spełniony.
 
-[*] --> Praca
+[*] --> WAITING
 
-state Praca {
-    [*] --> WAITING
-
-    WAITING --> LEVELING_TO_ENTRY : policy wybrała kierunek\n[poziom komory ≠ poziom bramy wejściowej]
-    WAITING --> OPENING_ENTRY_GATE : policy wybrała kierunek\n[poziom komory = poziom bramy wejściowej]
-
-    LEVELING_TO_ENTRY --> OPENING_ENTRY_GATE : [poziom wyrównany]
-    OPENING_ENTRY_GATE --> BOARDING : [brama wejściowa OPEN]
-
-    BOARDING --> CLOSING_ENTRY_GATE : [komora niepusta]\n[nic się nie mieści lub minął boardingWindow]
-    CLOSING_ENTRY_GATE --> LEVELING_TO_EXIT : [brama wejściowa CLOSED]
-
-    LEVELING_TO_EXIT --> OPENING_EXIT_GATE : [poziom równy poziomowi bramy wyjściowej]
-    OPENING_EXIT_GATE --> UNBOARDING : [brama wyjściowa OPEN]
-
-    UNBOARDING --> CLOSING_EXIT_GATE : [komora pusta]
-    CLOSING_EXIT_GATE --> WAITING : [brama wyjściowa CLOSED]
-}
-
-state HALTED
-
-Praca --> HALTED : halt(powód)\n(operator lub SafetyViolationException)
-HALTED --> Praca[H] : resume()\n[verify(lock) bez naruszeń]
+WAITING --> LEVELING_TO_ENTRY : startCycle(direction)\n[policy wybrała kierunek]
+LEVELING_TO_ENTRY --> OPENING_ENTRY_GATE : [poziom komory = poziom bramy wejściowej]\nbrama: startOpening()
+OPENING_ENTRY_GATE --> BOARDING : [brama wejściowa OPEN]
+BOARDING --> CLOSING_ENTRY_GATE : [w kolejce nie ma statku, który się mieści]\nbrama: startClosing()
+CLOSING_ENTRY_GATE --> LEVELING_TO_EXIT : [brama wejściowa CLOSED]
+LEVELING_TO_EXIT --> OPENING_EXIT_GATE : [poziom komory = poziom bramy wyjściowej]\nbrama: startOpening()
+OPENING_EXIT_GATE --> UNBOARDING : [brama wyjściowa OPEN]
+UNBOARDING --> CLOSING_EXIT_GATE : [komora pusta]\nbrama: startClosing()
+CLOSING_EXIT_GATE --> WAITING : [brama wyjściowa CLOSED]
 
 note right of WAITING
-  Brak statków w obu kolejkach –
-  śluza zostaje w WAITING.
+  Brak statków w obu kolejkach: policy zwraca
+  Optional.empty() i śluza zostaje w WAITING.
 end note
 
 note left of BOARDING
-  boardStep(): po jednym statku naraz,
-  każdy wpływa boardingTicks() taktów.
+  Wsiada jeden statek naraz (advanceBoarding),
+  każdy zajmuje getBoardingTicks() taktów.
+end note
+
+note left of UNBOARDING
+  Jeden statek opuszcza komorę na takt (advanceUnboarding).
 end note
 
 @enduml

@@ -1,5 +1,6 @@
 @startuml
 title Sekwencja: awaryjne zatrzymanie i wznowienie śluzy
+' STATUS: PLANOWANE jak starczy czasu
 ' Przypadki użycia: "Zatrzymać awaryjnie", "Wznowić po awarii"
 ' Zatrzymanie może pochodzić od operatora (A) albo z kontroli reguł (B).
 

@@ -7,30 +7,28 @@ autonumber
 
 participant "runner : SimulationRunner" as Runner
 actor "Operator" as Operator
-participant "controller : SimulationController" as Controller
-participant "commandFactory : CommandFactory" as CommandFactory
-participant "command : AddShipCommand" as Command
+participant "controller : kontroler" as Controller
 participant "simulation : Simulation" as Simulation
-participant "generator : ArrivalGenerator" as Generator
+participant "generator : RandomArrivalGenerator" as Generator
 participant "shipFactory : ShipFactory" as ShipFactory
 participant "ship : Ship" as Ship
 participant "lock : Lock" as Lock
+participant "chamber : Chamber" as Chamber
 participant "queue : ShipQueue" as Queue
-participant "listener : LockListener" as Listener
-participant "view : SimulationView" as View
+participant "statistics : Statistics" as Statistics
 
 == Statek wygenerowany przez symulację (wątek symulacji) ==
 
 Runner -> Simulation : step()
 activate Simulation
-Simulation -> Generator : generate(currentTick)
+Simulation -> Generator : generate(lock.getTick())
 activate Generator
 
 loop dla kierunku UP i DOWN
     alt losowanie < arrivalProbability
-        Generator -> Generator : pickRandomType()
-        Generator -> ShipFactory : create(type, direction, currentTick)
-        ShipFactory -> Ship ** : new (id, direction, currentTick)
+        Generator -> Generator : wylosuj typ statku
+        Generator -> ShipFactory : create(type, direction, tick)
+        ShipFactory -> Ship ** : new (id, direction, tick)
         ShipFactory --> Generator : ship
     end
 end
@@ -39,36 +37,40 @@ Generator --> Simulation : List<Ship> newShips
 deactivate Generator
 
 loop dla każdego statku z newShips
-    Simulation -> Lock : registerArrival(ship, currentTick)
+    Simulation -> Lock : registerArrival(ship)
     activate Lock
-    Lock -> Ship : getDirection()
-    Ship --> Lock : direction
-    Lock -> Queue : enqueue(ship)
-    Lock -> Listener : onShipArrived(ship, currentTick)
-    note right of Listener : Statistics zlicza przybycie,\nwidok wypisuje zdarzenie
+    Lock -> Chamber : getWidth()
+    Chamber --> Lock : width
+    alt ship.getWidth() > width
+        Lock --> Simulation : IllegalArgumentException (statek za szeroki)
+    else statek mieści się w komorze
+        Lock -> Queue : enqueue(ship)
+        note right of Queue : kolejka wybrana przez queueFor(ship.getDirection())
+        Lock -> Statistics : onShipArrived(ship, tick)
+        note right of Statistics : każdy zarejestrowany LockListener\ndostaje to samo zdarzenie
+    end
     deactivate Lock
 end
 deactivate Simulation
 
 == Statek dodany ręcznie przez operatora (wątek konsoli) ==
 
-Operator -> Controller : processInput("add up cargo")
+Operator -> Controller : polecenie "add up cargo"
 activate Controller
-Controller -> CommandFactory : create(line)
-CommandFactory --> Controller : Optional(AddShipCommand)
-Controller -> Command : execute(controller)
-activate Command
-Command -> Simulation : addShip(CARGO_SHIP, UP)
+Controller -> Simulation : addShip(CARGO_SHIP, UP)
 activate Simulation
-Simulation -> ShipFactory : create(type, direction, currentTick)
+Simulation -> ShipFactory : create(type, direction, lock.getTick())
+ShipFactory -> Ship ** : new (id, direction, tick)
 ShipFactory --> Simulation : ship
-Simulation -> Lock : registerArrival(ship, currentTick)
-Lock -> Queue : enqueue(ship)
-Lock -> Listener : onShipArrived(ship, currentTick)
+Simulation -> Lock : registerArrival(ship)
+note right of Lock : tak samo jak wyżej:\nsprawdzenie szerokości, enqueue, onShipArrived
 deactivate Simulation
-Command --> Controller : "Dodano statek #n"
-deactivate Command
-Controller -> View : showMessage(text)
+Controller --> Operator : komunikat "Dodano statek"
 deactivate Controller
+
+note over Simulation
+  addShip() i step() są synchronized – ręczne dodanie statku
+  z wątku konsoli nie wejdzie w środek taktu.
+end note
 
 @enduml
