@@ -14,14 +14,22 @@ public class RandomArrivalGenerator implements ArrivalGenerator {
     private static final long serialVersionUID = 1L;
     private final ShipFactory factory;
     private final Random random; // To samo ziarno daje tę samą sekwencję przybyć
-    private final double arrivalProbability;
+    private volatile double arrivalProbability; // Zmieniane z wątku interfejsu
 
     public RandomArrivalGenerator(ShipFactory factory, long seed, double arrivalProbability) {
+        this.factory = Objects.requireNonNull(factory, "ShipFactory cannot be null");
+        this.random = new Random(seed);
+        setArrivalProbability(arrivalProbability);
+    }
+
+    public double getArrivalProbability() {
+        return arrivalProbability;
+    }
+
+    public final void setArrivalProbability(double arrivalProbability) {
         if (!(arrivalProbability >= 0 && arrivalProbability <= 1)) {
             throw new IllegalArgumentException("Arrival probability must be between 0 and 1");
         }
-        this.factory = Objects.requireNonNull(factory, "ShipFactory cannot be null");
-        this.random = new Random(seed);
         this.arrivalProbability = arrivalProbability;
     }
 

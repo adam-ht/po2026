@@ -58,6 +58,14 @@ public class SimulationRunnerTest {
     }
 
     @Test
+    void setDelayMillisChangesDelay() {
+        runner.setDelayMillis(20);
+        assertEquals(20, runner.getDelayMillis());
+        assertThrows(IllegalArgumentException.class, () -> runner.setDelayMillis(-1));
+        assertEquals(20, runner.getDelayMillis());
+    }
+
+    @Test
     void pauseStopsSteps() throws InterruptedException {
         runner.start();
         waitUntil(() -> simulation.getTick() > 0);
