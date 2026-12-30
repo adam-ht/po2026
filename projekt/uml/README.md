@@ -45,11 +45,11 @@ Diagramy w katalogu `planowane/` opisują funkcje, których jeszcze nie ma w kod
 | klient–dostawca, Factory | `ShipFactory` (konstruktory statków pakietowe); klient widzi model przez fasadę `Simulation` i `SimulationSnapshot`; `CommandFactory` (planowane po stronie kontrolera) |
 | podział na pakiety | `model.ship`, `model.lock`, `model.sim`, `stats`, `view`, `controller`, `storage`, `app` |
 | nazwy | klasy UpperCamelCase; pakiety, zmienne i metody małymi literami (camelCase); nazwy znaczące |
-| testy JUnit | klasy modelu: `Gate`, `Chamber`, `AbstractShip`, `ShipQueue`, `ShipFactory`, `Direction`, `AlternatingPolicy`, `Lock` (cykl, wsiadanie, reguły R1–R3, słuchacze), `Statistics`, `Simulation`, `SimulationRunner`, `SimulationSnapshot`; test `RandomArrivalGenerator` ze stałym ziarnem (planowane) |
+| testy JUnit | klasy modelu: `Gate`, `Chamber`, `AbstractShip`, `ShipQueue`, `ShipFactory`, `Direction`, `AlternatingPolicy`, `Lock` (cykl, wsiadanie, reguły R1–R3, słuchacze), `Statistics`, `Simulation`, `SimulationRunner`, `SimulationSnapshot`, `RandomArrivalGenerator` (stałe ziarno); widok `ConsoleView` |
 | wzorce projektowe | Strategy (`DirectionPolicy`, `ArrivalGenerator`), Observer (`LockListener`), Factory (`ShipFactory`), Template Method (`AbstractShip`), MVC; Command i `CommandFactory` po stronie kontrolera (planowane). `LockPhase` to maszyna stanów: enum faz z `switch` w `Lock.advance()` (nie wzorzec State) |
 | diagram klas i obiektów, min. 4 klasy | `03-diagram-klas.puml`, `03-diagram-klas-mvc.puml`, `04-diagram-obiektow.puml` |
-| więcej interfejsów | `Ship`, `LockListener`, `DirectionPolicy`, `ArrivalGenerator`, oraz `Serializable`, `Runnable`; `SimulationView`, `Command` (planowane) |
-| GUI nieobowiązkowe | widok konsolowy (`ConsoleView`) i polecenia z linii komend (planowane) |
+| więcej interfejsów | `Ship`, `LockListener`, `DirectionPolicy`, `ArrivalGenerator`, oraz `Serializable`, `Runnable`, `SimulationView`; `Command` (planowane) |
+| GUI nieobowiązkowe | widok konsolowy (`ConsoleView`); polecenia z linii komend (planowane) |
 | I/O | model jest `Serializable`; `SimulationStorage`: zapis i odczyt stanu przez `ObjectOutputStream` / `ObjectInputStream` (planowane) |
 | wątki i synchronizacja | wątek symulacji (`SimulationRunner`, `volatile running/paused`) i wątek konsoli; `synchronized` w `Simulation` i `Statistics` |
 | kolekcje | `List` (kolejki, komora, słuchacze) |
