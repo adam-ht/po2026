@@ -1,7 +1,5 @@
 package agh.po.sluza.view;
 
-import agh.po.sluza.model.lock.GateState;
-import agh.po.sluza.model.lock.LockPhase;
 import agh.po.sluza.model.ship.Direction;
 import agh.po.sluza.model.ship.Ship;
 import agh.po.sluza.model.sim.SimulationSnapshot;
@@ -24,9 +22,9 @@ public class ConsoleView implements SimulationView {
         output.println(String.join(System.lineSeparator(),
                 "",
                 String.format("=== Takt %d | %s | kierunek: %s ===", snapshot.tick(),
-                        describe(snapshot.phase()), describe(snapshot.currentDirection())),
+                        Labels.describe(snapshot.phase()), Labels.describe(snapshot.currentDirection())),
                 String.format(Locale.ROOT, "  Woda: %.1f | brama dolna: %s | brama górna: %s", snapshot.waterLevel(),
-                        describe(snapshot.lowerGateState()), describe(snapshot.upperGateState())),
+                        Labels.describe(snapshot.lowerGateState()), Labels.describe(snapshot.upperGateState())),
                 "  Komora:         " + describe(snapshot.chamberOccupants()),
                 "  Kolejka w górę: " + describe(snapshot.upQueue()),
                 "  Kolejka w dół:  " + describe(snapshot.downQueue())));
@@ -54,7 +52,7 @@ public class ConsoleView implements SimulationView {
 
     @Override
     public void onCycleStarted(Direction direction, int tick) {
-        showEvent(tick, "nowy cykl, kierunek: " + describe(direction));
+        showEvent(tick, "nowy cykl, kierunek: " + Labels.describe(direction));
     }
 
     private void showEvent(int tick, String text) {
@@ -63,38 +61,5 @@ public class ConsoleView implements SimulationView {
 
     private String describe(List<String> ships) {
         return ships.isEmpty() ? "-" : String.join(", ", ships);
-    }
-
-    private String describe(Direction direction) {
-        if (direction == null) { // Przed pierwszym cyklem
-            return "-";
-        }
-        return switch (direction) {
-            case UP -> "w górę";
-            case DOWN -> "w dół";
-        };
-    }
-
-    private String describe(GateState state) {
-        return switch (state) {
-            case CLOSED -> "zamknięta";
-            case OPENING -> "otwiera się";
-            case OPEN -> "otwarta";
-            case CLOSING -> "zamyka się";
-        };
-    }
-
-    private String describe(LockPhase phase) {
-        return switch (phase) {
-            case WAITING -> "oczekiwanie na statki";
-            case LEVELING_TO_ENTRY -> "wyrównywanie wody do wejścia";
-            case OPENING_ENTRY_GATE -> "otwieranie bramy wejściowej";
-            case BOARDING -> "wpływanie statków";
-            case CLOSING_ENTRY_GATE -> "zamykanie bramy wejściowej";
-            case LEVELING_TO_EXIT -> "wyrównywanie wody do wyjścia";
-            case OPENING_EXIT_GATE -> "otwieranie bramy wyjściowej";
-            case UNBOARDING -> "wypływanie statków";
-            case CLOSING_EXIT_GATE -> "zamykanie bramy wyjściowej";
-        };
     }
 }

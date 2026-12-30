@@ -32,6 +32,8 @@ package "model" {
             +stop()
             +pause()
             +resume()
+            +getDelayMillis(): long
+            +setDelayMillis(delayMillis: long)
         }
         class SimulationSnapshot <<record>>
     }
@@ -70,9 +72,21 @@ package "view" {
     }
 
     note bottom of ConsoleView
-      Interfejs z linii komend (GUI nie jest obowiązkowe).
-      Inny widok (np. JavaFX) = kolejna implementacja
-      SimulationView, bez zmian w modelu.
+      Interfejs z linii komend (argument "console").
+    end note
+
+    class WindowView {
+        +getRoot(): Parent
+        +setTickMillis(tickMillis: long)
+    }
+    class LockCanvas
+    class ShipSprite
+    class Labels
+
+    note bottom of WindowView
+      Okno JavaFX: druga implementacja SimulationView.
+      Zdarzenia z wątku symulacji trafiają do okna
+      przez Platform.runLater.
     end note
 }
 
@@ -81,12 +95,22 @@ package "controller" {
         -simulation: Simulation
         -view: SimulationView
         -runner: SimulationRunner
+        -statistics: Statistics
         -commandFactory: CommandFactory
+        -running: boolean
         +start()
+        +stop()
+        +isRunning(): boolean
         +processInput(line: String)
+        +execute(command: Command)
         +getSimulation(): Simulation
         +getView(): SimulationView
         +getRunner(): SimulationRunner
+        +getStatistics(): Statistics
+    }
+
+    class ControlPanel {
+        +refresh()
     }
 
     interface Command {
@@ -102,6 +126,9 @@ package "controller" {
         -direction: Direction
     }
     class PauseCommand
+    class ResumeCommand
+    class HelpCommand
+    class QuitCommand
     class ShowStatsCommand
     class SaveCommand {
         -path: Path
@@ -133,6 +160,9 @@ package "app" {
     class Main {
         +{static} main(args: String[])
     }
+    class WindowApp
+    class ConsoleApp
+    class SimulationSetup
 }
 
 interface Runnable <<java.lang>>
@@ -140,21 +170,32 @@ interface Runnable <<java.lang>>
 ' --- widok ---
 SimulationView --|> LockListener
 ConsoleView ..|> SimulationView
+WindowView ..|> SimulationView
+WindowView "1" *-- "1" LockCanvas
+LockCanvas "1" *-- "0..*" ShipSprite
+ConsoleView ..> Labels
+WindowView ..> Labels
 SimulationView ..> SimulationSnapshot
 
 ' --- kontroler ---
 SimulationController "1" *-- "1" CommandFactory
+ControlPanel --> SimulationController
+ControlPanel ..> Command : <<create>>
 SimulationController --> "1" SimulationRunner
 SimulationController --> "1" Simulation
 SimulationController --> "1" SimulationView
 CommandFactory ..> Command : <<create>>
 Command <|.. AddShipCommand
 Command <|.. PauseCommand
+Command <|.. ResumeCommand
+Command <|.. HelpCommand
+Command <|.. QuitCommand
 Command <|.. ShowStatsCommand
 Command <|.. SaveCommand
 Command ..> SimulationController
 SaveCommand ..> SimulationStorage
 ShowStatsCommand ..> Statistics
+SimulationController --> "1" Statistics
 
 ' --- model, storage, app ---
 SimulationRunner ..|> Runnable
@@ -162,9 +203,15 @@ SimulationRunner --> Simulation
 Simulation ..> SimulationSnapshot : <<create>>
 Statistics ..|> LockListener
 SimulationStorage ..> Simulation
-Main ..> SimulationStorage
-Main ..> SimulationController
-Main ..> ConsoleView
-Main ..> Statistics
+Main ..> WindowApp
+Main ..> ConsoleApp
+WindowApp ..> SimulationSetup
+WindowApp ..> WindowView
+WindowApp ..> ControlPanel
+ConsoleApp ..> SimulationSetup
+ConsoleApp ..> ConsoleView
+SimulationSetup ..> SimulationController : <<create>>
+SimulationSetup ..> Simulation : <<create>>
+SimulationSetup ..> Statistics : <<create>>
 
 @enduml

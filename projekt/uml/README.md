@@ -42,14 +42,14 @@ Diagramy w katalogu `planowane/` opisują funkcje, których jeszcze nie ma w kod
 |---|---|
 | MVC, wymienialny widok | `model` nie zna `view` ani `controller`; widok dostaje niezmienną `SimulationSnapshot` (record) oraz zdarzenia przez interfejs `LockListener` |
 | private + gettery | wszystkie atrybuty `private`, dostęp przez gettery |
-| klient–dostawca, Factory | `ShipFactory` (konstruktory statków pakietowe); klient widzi model przez fasadę `Simulation` i `SimulationSnapshot`; `CommandFactory` (planowane po stronie kontrolera) |
+| klient–dostawca, Factory | `ShipFactory` (konstruktory statków pakietowe); klient widzi model przez fasadę `Simulation` i `SimulationSnapshot`; `CommandFactory` po stronie kontrolera |
 | podział na pakiety | `model.ship`, `model.lock`, `model.sim`, `stats`, `view`, `controller`, `storage`, `app` |
 | nazwy | klasy UpperCamelCase; pakiety, zmienne i metody małymi literami (camelCase); nazwy znaczące |
-| testy JUnit | klasy modelu: `Gate`, `Chamber`, `AbstractShip`, `ShipQueue`, `ShipFactory`, `Direction`, `AlternatingPolicy`, `Lock` (cykl, wsiadanie, reguły R1–R3, słuchacze), `Statistics`, `Simulation`, `SimulationRunner`, `SimulationSnapshot`, `RandomArrivalGenerator` (stałe ziarno); widok `ConsoleView` |
-| wzorce projektowe | Strategy (`DirectionPolicy`, `ArrivalGenerator`), Observer (`LockListener`), Factory (`ShipFactory`), Template Method (`AbstractShip`), MVC; Command i `CommandFactory` po stronie kontrolera (planowane). `LockPhase` to maszyna stanów: enum faz z `switch` w `Lock.advance()` (nie wzorzec State) |
+| testy JUnit | klasy modelu: `Gate`, `Chamber`, `AbstractShip`, `ShipQueue`, `ShipFactory`, `Direction`, `AlternatingPolicy`, `Lock` (cykl, wsiadanie, reguły R1–R3, słuchacze), `Statistics`, `Simulation`, `SimulationRunner`, `SimulationSnapshot`, `RandomArrivalGenerator` (stałe ziarno); widok `ConsoleView`; `CommandFactory`, `SimulationController` |
+| wzorce projektowe | Strategy (`DirectionPolicy`, `ArrivalGenerator`), Observer (`LockListener`), Factory (`ShipFactory`), Template Method (`AbstractShip`), MVC, Command (`Command`) i `CommandFactory` po stronie kontrolera. `LockPhase` to maszyna stanów: enum faz z `switch` w `Lock.advance()` (nie wzorzec State) |
 | diagram klas i obiektów, min. 4 klasy | `03-diagram-klas.puml`, `03-diagram-klas-mvc.puml`, `04-diagram-obiektow.puml` |
-| więcej interfejsów | `Ship`, `LockListener`, `DirectionPolicy`, `ArrivalGenerator`, oraz `Serializable`, `Runnable`, `SimulationView`; `Command` (planowane) |
-| GUI nieobowiązkowe | widok konsolowy (`ConsoleView`); polecenia z linii komend (planowane) |
+| więcej interfejsów | `Ship`, `LockListener`, `DirectionPolicy`, `ArrivalGenerator`, oraz `Serializable`, `Runnable`, `SimulationView`, `Command` |
+| GUI nieobowiązkowe | okno JavaFX (`WindowView`, `ControlPanel`) oraz widok konsolowy (`ConsoleView`) z poleceniami z linii komend (argument `console`) |
 | I/O | model jest `Serializable`; `SimulationStorage`: zapis i odczyt stanu przez `ObjectOutputStream` / `ObjectInputStream` (planowane) |
 | wątki i synchronizacja | wątek symulacji (`SimulationRunner`, `volatile running/paused`) i wątek konsoli; `synchronized` w `Simulation` i `Statistics` |
 | kolekcje | `List` (kolejki, komora, słuchacze) |

@@ -82,6 +82,15 @@ class RandomArrivalGeneratorTest {
     }
 
     @Test
+    void probabilityCanBeChangedDuringSimulation() {
+        RandomArrivalGenerator generator = new RandomArrivalGenerator(new ShipFactory(), SEED, 0);
+        generator.setArrivalProbability(1);
+        assertEquals(2, generator.generate(0).size());
+        assertThrows(IllegalArgumentException.class, () -> generator.setArrivalProbability(2));
+        assertEquals(1, generator.getArrivalProbability());
+    }
+
+    @Test
     void constructorRejectsNullFactory() {
         assertThrows(NullPointerException.class, () -> new RandomArrivalGenerator(null, SEED, 0.3));
     }
