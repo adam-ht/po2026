@@ -80,7 +80,7 @@ UC_Step .> UC_Phase : <<include>>
 '   Zapisać / wczytać stan        -> 02-sekwencja-zapis-i-odczyt-stanu.puml
 ' Pozostałe przypadki (sterowanie, podgląd, statystyki) są proste
 ' i nie mają własnych diagramów sekwencji.
-' Operator wydaje polecenia w konsoli (CLI zamiast GUI); "Wczytać stan"
+' Operator wydaje polecenia w konsoli lub w GUI; "Wczytać stan"
 ' odbywa się przy starcie programu (argument wiersza poleceń).
 
 @enduml

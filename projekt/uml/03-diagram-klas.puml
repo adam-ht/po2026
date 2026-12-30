@@ -51,6 +51,7 @@ package "model.ship" {
         ~AbstractShip(id: int, direction: Direction, arrivalTick: int)
         +{abstract} getType(): ShipType
         +{abstract} getLength(): int
+		+{abstract} getWidth(): int
         +{abstract} getBoardingTicks(): int
         +{abstract} getBasePriority(): int
         +getEffectivePriority(currentTick: int, agingStep: int): int
@@ -231,6 +232,8 @@ package "model.sim" {
     class RandomArrivalGenerator {
         +RandomArrivalGenerator(factory: ShipFactory, seed: long, arrivalProbability: double )
         +generate(tick: int): List<Ship>
+	+getArrivalProbability(): double
+	+setArrivalProbability(arrivalProbability: double)
     }
 
     interface ArrivalGenerator {
@@ -293,12 +296,13 @@ package "model.sim" {
         +stop()
         +pause()
         +resume()
-
+	+getDelayMillis(): long
+	+setDelayMillis(delayMillis: long)
     }
 
     note right of Simulation
       Fasada modelu. Metody publiczne są synchronized:
-      wątek symulacji i wątek konsoli
+      wątek symulacji i wątek konsoli lub okna
       nie mogą jednocześnie zmieniać stanu.
     end note
 }
